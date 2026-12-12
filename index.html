@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gunaminah Gadget — Konter HP, Voucher Wi-Fi & Pembayaran Digital</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            gopay: {
+              blue: '#0284C7',
+              dark: '#0369A1',
+              green: '#0F172A',
+              mint: '#E0F2FE',
+              soft: '#F8FAFC'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet {
+      animation: slideUpSheet 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes faceScanLine {
+      0%, 100% { top: 10%; }
+      50% { top: 86%; }
+    }
+    .animate-face-scan {
+      animation: faceScanLine 1.8s ease-in-out infinite;
+    }
+    @keyframes fingerPulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.55); }
+      70% { transform: scale(1.03); box-shadow: 0 0 0 18px rgba(2, 132, 199, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+    }
+    .animate-finger {
+      animation: fingerPulse 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- TOP BLUE-WHITE-BLACK HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Store Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-slate-950 via-[#0369A1] to-[#0284C7] flex items-center justify-center text-white shadow-md shadow-sky-600/25 shrink-0">
+          <i class="ph-fill ph-device-mobile-camera text-xl sm:text-2xl"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-950 truncate">Gunaminah Gadget</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-[#0369A1] border border-sky-200 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-pulse"></span>
+              Buka 08.00–22.00
+            </span>
+          </div>
+          <div class="flex items-center gap-1 text-xs text-slate-500 mt-0.5 truncate">
+            <i class="ph-fill ph-map-pin text-[#0284C7] shrink-0"></i>
+            <span class="truncate">Pasar Ular Plumpang, Koja • Buka 08.00–22.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Actions: Voucher & Riwayat + Masuk / Daftar -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openHistoryModal()"
+                class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#E0F2FE] hover:bg-sky-200/70 text-[#0369A1] text-xs font-extrabold border border-sky-200 transition active:scale-95">
+          <i class="ph-fill ph-ticket text-base text-[#0284C7]"></i>
+          <span class="hidden sm:inline">Voucher & Riwayat</span>
+          <span id="header-history-badge" class="px-1.5 py-0.2 rounded-full bg-slate-950 text-white text-[10px] font-mono font-extrabold">1</span>
+        </button>
+
+        <button type="button" id="header-auth-btn" onclick="openAuthModal()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-xs font-extrabold transition active:scale-95 shadow-xs">
+          <i class="ph-fill ph-user-circle text-base text-sky-400"></i>
+          <span id="header-auth-label">Masuk / Daftar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO BANNER DOMINANT BLUE + BLACK ACCENT -->
+  <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-3">
+    <div class="rounded-3xl bg-gradient-to-br from-slate-950 via-[#0369A1] to-[#0284C7] p-5 sm:p-6 text-white shadow-xl shadow-sky-900/15 relative overflow-hidden border border-sky-400/20">
+      <div class="w-48 h-48 rounded-full bg-sky-400/15 absolute -right-10 -top-12 pointer-events-none"></div>
+      <div class="w-32 h-32 rounded-full bg-black/25 absolute right-24 -bottom-14 pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-xl">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/35 border border-white/15 backdrop-blur-xs text-[11px] font-bold text-sky-100">
+            <i class="ph-fill ph-wifi-high text-sky-300"></i>
+            <span>Hotspot NetHome Unlimited • Pulsa • Servis • Jual Beli HP</span>
+          </div>
+          <h2 id="hero-greeting" class="text-xl sm:text-2xl font-extrabold leading-snug text-white">
+            Selamat Datang di Gunaminah Gadget!
+          </h2>
+          <p class="text-xs sm:text-sm text-sky-100/90 leading-relaxed">
+            Satu katalog praktis untuk Top Up & Transfer, beli Voucher Wi-Fi NetHome kencang, Servis HP, Jual Beli HP Second, hingga Casing & Aksesoris.
+          </p>
+        </div>
+
+        <!-- Quick Wifi Portal Card -->
+        <div class="bg-white text-slate-950 rounded-2xl p-3.5 sm:p-4 shadow-lg border border-slate-100 flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0">
+              <i class="ph-fill ph-wifi-high text-2xl"></i>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold text-slate-950">Punya Kode Voucher Wi-Fi?</div>
+              <div class="text-[11px] text-slate-500">Tes koneksi portal NetHome Hotspot</div>
+            </div>
+          </div>
+          <button type="button" onclick="openWifiPortalModal('')"
+                  class="px-4 py-2 rounded-full bg-slate-950 hover:bg-[#0284C7] text-white text-xs font-extrabold shadow-xs transition active:scale-95 whitespace-nowrap">
+            Portal Wi-Fi
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 MAIN SERVICE NAVIGATION TABS -->
+  <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-3 sticky top-16 sm:top-20 z-30 bg-[#F8FAFC]/95 backdrop-blur-md">
+    <div class="grid grid-cols-5 gap-1.5 sm:gap-2.5 bg-white p-2 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-200">
+      <button type="button" onclick="switchCatalogTab('topup')" id="tab-topup"
+              class="cat-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-1.5 sm:px-3 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-extrabold bg-[#0284C7] text-white shadow-xs transition">
+        <i class="ph-fill ph-arrows-left-right text-lg sm:text-base"></i>
+        <span class="text-center leading-tight">Top Up & Transfer</span>
+      </button>
+
+      <button type="button" onclick="switchCatalogTab('wifi')" id="tab-wifi"
+              class="cat-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-1.5 sm:px-3 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold text-slate-700 hover:bg-sky-50 transition">
+        <i class="ph-fill ph-wifi-high text-lg sm:text-base text-[#0284C7]"></i>
+        <span class="text-center leading-tight">Voucher Wi-Fi</span>
+      </button>
+
+      <button type="button" onclick="switchCatalogTab('servis')" id="tab-servis"
+              class="cat-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-1.5 sm:px-3 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold text-slate-700 hover:bg-sky-50 transition">
+        <i class="ph-fill ph-wrench text-lg sm:text-base text-slate-900"></i>
+        <span class="text-center leading-tight">Servis HP</span>
+      </button>
+
+      <button type="button" onclick="switchCatalogTab('jualbeli')" id="tab-jualbeli"
+              class="cat-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-1.5 sm:px-3 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold text-slate-700 hover:bg-sky-50 transition">
+        <i class="ph-fill ph-device-mobile-camera text-lg sm:text-base text-[#0369A1]"></i>
+        <span class="text-center leading-tight">Jual Beli HP</span>
+      </button>
+
+      <button type="button" onclick="switchCatalogTab('aksesoris')" id="tab-aksesoris"
+              class="cat-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-1.5 sm:px-3 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold text-slate-700 hover:bg-sky-50 transition">
+        <i class="ph-fill ph-bag text-lg sm:text-base text-slate-900"></i>
+        <span class="text-center leading-tight">Aksesoris HP</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN CATALOG PANELS -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: TOP UP & TRANSFER (4 SUB-PILIHAN GABUNGAN)                     -->
+    <!-- ===================================================================== -->
+    <section id="panel-topup" class="cat-panel space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-slate-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-950">Top Up & Transfer Digital</h3>
+            <p class="text-xs text-slate-500">Pilih kategori layanan digital dalam satu katalog praktis</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-slate-950 text-white text-xs font-bold">
+            Proses Cepat 1 - 3 Menit
+          </span>
+        </div>
+
+        <!-- 4 Sub-Pilihan Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-slate-100">
+          <button type="button" onclick="switchTopupSub('pulsa')" id="sub-topup-pulsa"
+                  class="topup-sub-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-[#0369A1] shadow-xs transition">
+            Pulsa & Kuota
+          </button>
+          <button type="button" onclick="switchTopupSub('ewallet')" id="sub-topup-ewallet"
+                  class="topup-sub-btn py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-950 transition">
+            Top Up E-Wallet
+          </button>
+          <button type="button" onclick="switchTopupSub('bank')" id="sub-topup-bank"
+                  class="topup-sub-btn py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-950 transition">
+            Transfer Bank
+          </button>
+          <button type="button" onclick="switchTopupSub('pln')" id="sub-topup-pln"
+                  class="topup-sub-btn py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-950 transition">
+            Token Listrik PLN
+          </button>
+        </div>
+
+        <!-- SUB 1A: PULSA & KUOTA -->
+        <div id="topup-view-pulsa" class="topup-sub-view space-y-4">
+          <div class="space-y-2">
+            <label for="pulsa-phone" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Nomor HP Tujuan</label>
+            <div class="relative flex items-center">
+              <span class="absolute left-4 text-[#0284C7]"><i class="ph-fill ph-phone text-xl"></i></span>
+              <input type="tel" id="pulsa-phone" maxlength="15" placeholder="Ketik nomor HP (Contoh: 0812 8899 4455)"
+                     oninput="handlePulsaPhone(this.value)"
+                     class="w-full pl-12 pr-36 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-base font-mono font-extrabold text-slate-950" />
+              <div id="op-badge" class="absolute right-3 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center gap-1.5">
+                <i class="ph-fill ph-broadcast"></i><span>Operator</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+              <span>Contoh cepat:</span>
+              <button type="button" onclick="setSamplePulsa('081288994455')" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0369A1] font-bold border border-sky-200">Telkomsel</button>
+              <button type="button" onclick="setSamplePulsa('085712349876')" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 font-bold">Indosat</button>
+              <button type="button" onclick="setSamplePulsa('087811223344')" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200">XL / Axis</button>
+              <button type="button" onclick="setSamplePulsa('089655443322')" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 font-bold">Tri</button>
+              <button type="button" onclick="setSamplePulsa('088122334455')" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0369A1] font-bold border border-sky-200">Smartfren</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="togglePulsaMode('reguler')" id="btn-mode-reguler" class="px-4 py-2 rounded-full text-xs font-extrabold bg-[#0284C7] text-white">Pulsa Reguler</button>
+            <button type="button" onclick="togglePulsaMode('kuota')" id="btn-mode-kuota" class="px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Paket Kuota Internet</button>
+          </div>
+
+          <div id="grid-pulsa-reguler" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div id="grid-pulsa-kuota" class="hidden grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- SUB 1B: TOP UP E-WALLET -->
+        <div id="topup-view-ewallet" class="topup-sub-view hidden space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="ewallet-list-grid"></div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nomor HP Tujuan E-Wallet</label>
+            <input type="tel" id="ewallet-target-input" placeholder="Contoh: 0812 8899 4455"
+                   class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-base font-mono font-extrabold" />
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="ewallet-nom-grid"></div>
+        </div>
+
+        <!-- SUB 1C: TRANSFER BANK -->
+        <div id="topup-view-bank" class="topup-sub-view hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pilih Bank Tujuan</label>
+              <select id="bank-dest-select" class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-extrabold bg-white">
+                <option value="BNI">Bank BNI</option>
+                <option value="BCA">Bank BCA</option>
+                <option value="BRI">Bank BRI</option>
+                <option value="Mandiri">Bank Mandiri</option>
+                <option value="SeaBank">SeaBank</option>
+                <option value="Bank Jago">Bank Jago</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nomor Rekening Tujuan</label>
+              <input type="text" id="bank-acc-num" inputmode="numeric" placeholder="Masukkan nomor rekening tujuan"
+                     class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-base font-mono font-extrabold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nama Pemilik Rekening</label>
+              <input type="text" id="bank-acc-holder" placeholder="Contoh: Ahmad Fauzi"
+                     class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nominal Transfer (Rp)</label>
+              <input type="number" id="bank-transfer-amount" min="10000" step="5000" value="100000" oninput="updateBankFeePreview()"
+                     class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-base font-mono font-extrabold" />
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#E0F2FE]/60 border border-sky-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-slate-600">Biaya Admin Transfer: <strong id="bank-fee-label" class="text-slate-950">Rp2.500</strong></div>
+              <div class="text-lg font-mono font-extrabold text-[#0369A1]" id="bank-total-label">Total Bayar: Rp102.500</div>
+            </div>
+            <button type="button" onclick="checkoutBankTransfer()"
+                    class="px-6 py-3 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-xs sm:text-sm shadow-sm transition active:scale-95">
+              Lanjut Bayar Transfer
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB 1D: TOKEN LISTRIK PLN -->
+        <div id="topup-view-pln" class="topup-sub-view hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nomor Meter / ID Pelanggan PLN (11-12 Digit)</label>
+              <input type="text" id="pln-meter-input" inputmode="numeric" maxlength="12" placeholder="Contoh: 53871092834"
+                     oninput="this.value=this.value.replace(/\D/g,'')"
+                     class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-base font-mono font-extrabold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nama Pemilik Meter (Opsional)</label>
+              <input type="text" id="pln-owner-input" placeholder="Contoh: Rumah Plumpang"
+                     class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="pln-list-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: VOUCHER WI-FI (NETHOME UNLIMITED + TAUTAN KONFIRMASI ADMIN)    -->
+    <!-- ===================================================================== -->
+    <section id="panel-wifi" class="cat-panel hidden space-y-5">
+      <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-xs border border-slate-200 space-y-5">
+        <!-- Hotspot Info Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-[#E0F2FE] via-sky-50 to-slate-100 border border-sky-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-[#0284C7] text-white text-[11px] font-extrabold flex items-center gap-1.5">
+                <i class="ph-fill ph-wifi-high"></i>
+                <span>SSID: Gunaminah-Gadget_Hotspot (Powered by NetHome Unlimited)</span>
+              </span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-950">Beli Voucher Wi-Fi Hotspot Kencang Tanpa Kuota!</h3>
+            <p class="text-xs text-slate-600 leading-relaxed max-w-2xl">
+              Sinyal kencang radius <strong>±50 meter</strong> di area Pasar Ular Plumpang & sekitar konter. Bebas FUP, 1 kode voucher berlaku untuk 1 perangkat.
+            </p>
+          </div>
+
+          <button type="button" onclick="openWifiPortalModal('')"
+                  class="px-4 py-3 rounded-2xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-2 shrink-0 transition active:scale-95">
+            <i class="ph-bold ph-sign-in text-base text-sky-400"></i>
+            <span>Simulasi Portal Login Wi-Fi</span>
+          </button>
+        </div>
+
+        <!-- Step 1: Pilih Paket Voucher Wi-Fi -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Pilih Paket Durasi Voucher Wi-Fi</label>
+            <span class="text-[11px] font-bold text-[#0369A1]">Ketuk paket untuk memilih</span>
+          </div>
+          <div id="wifi-packages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- Step 2: Nama Pembeli & Nomor WA Pembeli -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="wifi-buyer-name" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+                2. Nama Pembeli <span class="text-rose-500">*</span>
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute left-4 text-[#0284C7]"><i class="ph-fill ph-user text-xl"></i></span>
+                <input type="text" id="wifi-buyer-name" placeholder="Contoh: Bang Rudi / Kak Rina"
+                       class="w-full pl-12 pr-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white focus:border-[#0284C7] outline-none text-sm font-bold text-slate-950" />
+              </div>
+            </div>
+
+            <div>
+              <label for="wifi-buyer-wa" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+                3. Nomor WhatsApp Pembeli <span class="text-rose-500">*</span>
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute left-4 text-slate-900"><i class="ph-fill ph-whatsapp-logo text-xl"></i></span>
+                <input type="tel" id="wifi-buyer-wa" placeholder="Contoh: 0812 8899 4455"
+                       class="w-full pl-12 pr-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white focus:border-[#0284C7] outline-none text-sm font-mono font-extrabold text-slate-950" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
+            <div>
+              <div class="text-[11px] text-slate-500">Paket Dipilih: <strong id="wifi-selected-name" class="text-slate-950">Full 24 Jam</strong></div>
+              <div class="text-xl font-mono font-extrabold text-[#0369A1]" id="wifi-selected-price">Rp5.000</div>
+            </div>
+            <button type="button" onclick="checkoutWifiVoucher()"
+                    class="px-5 py-3.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-sky-600/20 flex items-center justify-center gap-2 transition active:scale-95">
+              <i class="ph-fill ph-ticket text-lg"></i>
+              <span>Beli Voucher Sekarang</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Digital Voucher Status Card (Pending Approval Link vs Active Unlocked vs Rejected) -->
+        <div id="latest-voucher-banner" class="hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 text-white p-5 sm:p-6 shadow-xl border border-sky-500/30 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span id="vcard-status-icon" class="w-9 h-9 rounded-xl bg-sky-400 text-slate-950 flex items-center justify-center shrink-0">
+                <i class="ph-fill ph-lock-key text-xl"></i>
+              </span>
+              <div>
+                <div id="vcard-status-title" class="text-xs font-extrabold text-sky-300">MENUNGGU KONFIRMASI KONTER</div>
+                <div class="text-[11px] text-slate-300" id="vcard-pkg-title">Full 24 Jam • Up to 4 Mbps</div>
+              </div>
+            </div>
+            <span id="vcard-order-badge" class="px-3 py-1 rounded-full bg-white/10 text-sky-300 font-mono text-[11px] font-bold">ID: WFI-8492</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/5 rounded-2xl p-4 border border-white/10">
+            <div>
+              <div id="vcard-code-caption" class="text-[11px] uppercase tracking-wider text-slate-400">Kode Voucher Wi-Fi Anda</div>
+              <div class="flex items-center gap-2.5 mt-0.5">
+                <div id="vcard-code-text" class="text-2xl sm:text-3xl font-mono font-extrabold tracking-widest text-slate-400 select-none">GMG-••••</div>
+                <span id="vcard-lock-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 text-[11px] font-extrabold">
+                  <i class="ph-fill ph-lock-key"></i>
+                  <span>Terkunci</span>
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-300 mt-1" id="vcard-valid-info">Silakan kirim konfirmasi ke WA Konter untuk mendapatkan persetujuan & kode voucher.</div>
+            </div>
+
+            <!-- Action buttons when UNLOCKED / APPROVED -->
+            <div id="vcard-unlocked-actions" class="hidden flex flex-wrap gap-2">
+              <button type="button" onclick="copyLatestVoucherCode()"
+                      class="px-4 py-2.5 rounded-full bg-white text-slate-950 hover:bg-slate-100 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
+                <i class="ph-bold ph-copy"></i>
+                <span>Salin Kode</span>
+              </button>
+              <button type="button" onclick="openWifiPortalModal(document.getElementById('vcard-code-text').textContent)"
+                      class="px-4 py-2.5 rounded-full bg-[#0284C7] hover:bg-sky-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md transition active:scale-95">
+                <i class="ph-bold ph-wifi-high"></i>
+                <span>Simulasi Login Portal Wi-Fi</span>
+              </button>
+            </div>
+
+            <!-- Action buttons when PENDING KONTER APPROVAL -->
+            <div id="vcard-locked-actions" class="flex flex-col sm:items-end gap-2">
+              <button type="button" onclick="sendCashWifiToWaWithApprovalLink(activeLatestVoucherId)"
+                      class="px-4 py-3 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-sky-600/30 transition active:scale-95">
+                <i class="ph-fill ph-whatsapp-logo text-lg"></i>
+                <span>Konfirmasi via WA Konter</span>
+              </button>
+              <span class="text-[10px] text-sky-200/90">Pesan WA otomatis menyertakan tautan konfirmasi untuk admin konter</span>
+            </div>
+          </div>
+
+          <!-- Owner-Only Approval Security Notice (No Buyer Bypass Button) -->
+          <div id="vcard-approval-link-box" class="rounded-2xl bg-black/50 border border-sky-500/30 p-4 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="ph-fill ph-shield-check text-xl"></i>
+            </div>
+            <div class="space-y-1">
+              <div class="text-xs font-extrabold text-sky-300">Tautan Persetujuan Khusus Pemilik Konter</div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">
+                Tautan aktivasi otomatis terkirim di dalam pesan WhatsApp ke nomor konter (<strong class="font-mono text-white">0812-1402-5162</strong>) dan hanya dapat dibuka serta disetujui menggunakan akses verifikasi pemilik konter.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: SERVIS HP (DENGAN PESAN TAMBAHAN & CEK NOTA SERVIS)            -->
+    <!-- ===================================================================== -->
+    <section id="panel-servis" class="cat-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-slate-200 space-y-5">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-950">Booking & Estimasi Servis Handphone</h3>
+          <p class="text-xs text-slate-500">Pilih keluhan HP Anda dan tambahkan pesan khusus untuk teknisi kami</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Merk & Tipe HP Anda <span class="text-rose-500">*</span></label>
+            <input type="text" id="srv-device-input" placeholder="Contoh: Samsung A50s / Oppo A15 / iPhone 11"
+                   class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kategori Kerusakan</label>
+            <select id="srv-issue-select" onchange="updateServiceEstimate()"
+                    class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-bold bg-white">
+              <option value="LCD / Touchscreen|245000|45 - 60 Menit|Garansi 14 Hari">LCD / Touchscreen (Pecah / Bergaris / Blank)</option>
+              <option value="Baterai|145000|30 Menit|Garansi 30 Hari">Baterai (Kembung / Cepat Drop)</option>
+              <option value="Konektor Cas|95000|30 - 45 Menit|Garansi 14 Hari">Konektor Cas / Tidak Mengisi Daya</option>
+              <option value="Software / Bootloop|80000|45 Menit|Garansi 7 Hari">Software / Bootloop / Lupa Pola</option>
+              <option value="Mati Total / IC|250000|1 - 2 Hari|Garansi 30 Hari">Mati Total / Kena Air / IC Power</option>
+              <option value="Lainnya (Kamera / Speaker / Mic)|90000|30 - 45 Menit|Garansi 14 Hari">Lainnya (Kamera / Speaker / Mic)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nomor WhatsApp Anda <span class="text-rose-500">*</span></label>
+            <input type="tel" id="srv-wa-input" placeholder="Contoh: 0812 8899 4455"
+                   class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Opsi Pengerjaan</label>
+            <select id="srv-mode-select" class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-bold bg-white">
+              <option value="Datang Langsung ke Konter">Datang Langsung ke Konter (Bisa Ditunggu)</option>
+              <option value="Antar-Jemput Area Plumpang & Koja">Antar-Jemput Sekitar Plumpang & Koja</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="srv-extra-note" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Pesan Tambahan untuk Teknisi
+          </label>
+          <textarea id="srv-extra-note" rows="3"
+                    placeholder="Tuliskan kronologi atau permintaan khusus, misalnya: HP habis jatuh, tolong datanya jangan terhapus, atau kabari dulu kalau ada biaya tambahan..."
+                    class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm text-slate-800"></textarea>
+        </div>
+
+        <div class="rounded-2xl bg-[#E0F2FE]/60 border border-sky-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="srv-time-badge" class="px-2.5 py-0.5 rounded-full bg-white text-[#0369A1] text-[11px] font-extrabold border border-sky-200">Estimasi 45 - 60 Menit</span>
+              <span id="srv-warranty-badge" class="px-2.5 py-0.5 rounded-full bg-slate-950 text-white text-[11px] font-extrabold">Garansi 14 Hari</span>
+            </div>
+            <div class="text-xs text-slate-600 mt-1.5">Perkiraan Biaya Servis:</div>
+            <div id="srv-price-text" class="text-2xl font-mono font-extrabold text-[#0369A1]">Rp245.000</div>
+          </div>
+
+          <button type="button" onclick="submitServiceBooking()"
+                  class="px-6 py-3.5 rounded-full bg-slate-950 hover:bg-[#0284C7] text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95">
+            <i class="ph-fill ph-whatsapp-logo text-lg text-sky-400"></i>
+            <span>Booking & Kirim Pesan ke Teknisi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cek Nota Servis -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-slate-200 space-y-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-950">Cek Nota Servis HP</h3>
+          <p class="text-xs text-slate-500">Pantau status perbaikan HP Anda secara langsung</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="nota-input" placeholder="Masukkan kode nota (Contoh: SRV-101)"
+                 class="flex-1 px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-mono font-extrabold uppercase" />
+          <button type="button" onclick="trackServiceNota()"
+                  class="px-6 py-3 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-xs sm:text-sm">
+            Cek Nota
+          </button>
+        </div>
+        <div id="nota-chips-container" class="flex flex-wrap items-center gap-2 text-xs text-slate-500"></div>
+        <div id="nota-result-box"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: JUAL BELI HP (BELI HP SECOND & JUAL HP KAMU)                   -->
+    <!-- ===================================================================== -->
+    <section id="panel-jualbeli" class="cat-panel hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-slate-200 space-y-5">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-950">Jual Beli HP Berkualitas & Bergaransi</h3>
+          <p class="text-xs text-slate-500">Beli HP second siap pakai atau jual HP lamamu dengan taksiran harga pasar transparan</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100">
+          <button type="button" onclick="switchJbSub('beli')" id="sub-jb-beli"
+                  class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-[#0369A1] shadow-xs transition">
+            Beli HP Second
+          </button>
+          <button type="button" onclick="switchJbSub('jual')" id="sub-jb-jual"
+                  class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-950 transition">
+            Jual HP Kamu
+          </button>
+        </div>
+
+        <!-- SUB 4A: BELI HP SECOND -->
+        <div id="jb-view-beli" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- SUB 4B: JUAL HP KAMU -->
+        <div id="jb-view-jual" class="hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Merk & Model HP <span class="text-rose-500">*</span></label>
+              <select id="sell-model-select" onchange="calculateUsedPhoneMarket()"
+                      class="w-full px-3.5 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-bold bg-white">
+                <option value="iPhone 11|4300000">iPhone 11</option>
+                <option value="iPhone XR|3200000">iPhone XR</option>
+                <option value="Samsung Galaxy A54 5G|3400000">Samsung Galaxy A54 5G</option>
+                <option value="Samsung Galaxy A50s|1350000">Samsung Galaxy A50s</option>
+                <option value="Oppo Reno 8|2500000">Oppo Reno 8</option>
+                <option value="Oppo A57 / A58|1450000">Oppo A57 / A58</option>
+                <option value="Redmi Note 12|1650000">Xiaomi Redmi Note 12</option>
+                <option value="Vivo Y27 / Y36|1550000">Vivo Y27 / Y36</option>
+                <option value="Infinix Note 30|1500000">Infinix Note 30</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">RAM / Penyimpanan</label>
+              <select id="sell-ram-select" onchange="calculateUsedPhoneMarket()"
+                      class="w-full px-3.5 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-bold bg-white">
+                <option value="0">4GB / 64GB</option>
+                <option value="150000" selected>6GB / 128GB</option>
+                <option value="300000">8GB / 128GB</option>
+                <option value="500000">8GB / 256GB</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Kelengkapan Unit</label>
+              <select id="sell-box-select" onchange="calculateUsedPhoneMarket()"
+                      class="w-full px-3.5 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-bold bg-white">
+                <option value="200000">Fullset Ori (Dus + Casan + IMEI Tembus)</option>
+                <option value="0">Unit + Casan Saja</option>
+                <option value="-150000">Batangan (Unit HP Saja)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="block text-xs font-bold uppercase text-slate-500">Kondisi & Detail Kerusakan (Bisa pilih lebih dari 1)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-sky-200 bg-sky-50/70 cursor-pointer">
+                <input type="checkbox" id="cond-normal" checked onchange="toggleNormalCondition(this)" class="w-4 h-4 accent-[#0284C7]">
+                <span class="text-xs font-extrabold text-[#0369A1]">Normal Mulus Tanpa Kendala</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer">
+                <input type="checkbox" class="sell-defect-cb w-4 h-4 accent-slate-900" data-deduct="450000" data-label="LCD Retak / Bergaris" onchange="handleDefectCheck()">
+                <span class="text-xs font-bold text-slate-700">LCD Retak / Bergaris</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer">
+                <input type="checkbox" class="sell-defect-cb w-4 h-4 accent-slate-900" data-deduct="180000" data-label="Baterai Drop / Kembung" onchange="handleDefectCheck()">
+                <span class="text-xs font-bold text-slate-700">Baterai Drop / Kembung</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer">
+                <input type="checkbox" class="sell-defect-cb w-4 h-4 accent-slate-900" data-deduct="150000" data-label="Kamera Buram / Error" onchange="handleDefectCheck()">
+                <span class="text-xs font-bold text-slate-700">Kamera Buram / Error</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer">
+                <input type="checkbox" class="sell-defect-cb w-4 h-4 accent-slate-900" data-deduct="120000" data-label="Body Lecet / Backdoor Retak" onchange="handleDefectCheck()">
+                <span class="text-xs font-bold text-slate-700">Body Lecet / Backdoor Retak</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer">
+                <input type="checkbox" class="sell-defect-cb w-4 h-4 accent-slate-900" data-deduct="200000" data-label="Sinyal / Wi-Fi / Speaker Minus" onchange="handleDefectCheck()">
+                <span class="text-xs font-bold text-slate-700">Sinyal / Wi-Fi / Speaker Minus</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl border-2 border-dashed border-sky-300 bg-[#E0F2FE]/40 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-slate-950">Upload Foto Kondisi HP (Maks. 3 Foto)</div>
+                  <div class="text-[11px] text-slate-500">Foto layar depan, bodi belakang, dan bagian minus</div>
+                </div>
+                <label class="px-3.5 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-extrabold cursor-pointer transition shrink-0">
+                  <span>+ Pilih Foto</span>
+                  <input type="file" accept="image/*" multiple onchange="handleUploadPhonePhotos(this)" class="hidden" />
+                </label>
+              </div>
+              <div id="sell-photo-preview-grid" class="grid grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Detail Keterangan Kondisi / Minus</label>
+                <textarea id="sell-detail-notes" rows="3" placeholder="Jelaskan detail kondisi HP Anda (misal: pemakaian 1 tahun, BH 86%, lecet pemakaian wajar)..."
+                          class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-xs text-slate-800"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nomor WhatsApp Penjual <span class="text-rose-500">*</span></label>
+                <input type="tel" id="sell-seller-wa" placeholder="Contoh: 0812 8899 4455"
+                       class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-mono font-bold" />
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950 text-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+              <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10">
+                <div class="text-[11px] text-sky-300 font-bold">Perkiraan Harga Pasaran Jual</div>
+                <div id="market-price-range" class="text-lg sm:text-xl font-mono font-extrabold text-white mt-0.5">Rp4.450.000 - Rp4.750.000</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">Estimasi rata-rata pasar second Jakarta</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#0284C7]/25 border border-sky-400/30">
+                <div class="text-[11px] text-sky-200 font-bold">Taksiran Penawaran Terima Konter</div>
+                <div id="store-offer-price" class="text-xl sm:text-2xl font-mono font-extrabold text-sky-300 mt-0.5">Rp3.950.000</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">Cair tunai/transfer setelah cek fisik di konter</div>
+              </div>
+            </div>
+
+            <button type="button" onclick="submitSellPhoneOffer()"
+                    class="px-6 py-4 rounded-full bg-[#0284C7] hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 shrink-0 transition active:scale-95">
+              <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+              <span>Ajukan Jual HP via WA</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: AKSESORIS HP (CASING, TG, CASAN & KABEL)                       -->
+    <!-- ===================================================================== -->
+    <section id="panel-aksesoris" class="cat-panel hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-slate-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-950">Katalog Casing HP, Tempered Glass (TG) & Casan</h3>
+            <p class="text-xs text-slate-500">Pilih kategori barang dan masukkan tipe HP Anda agar ukuran pas</p>
+          </div>
+          <button type="button" onclick="openCartCheckout()"
+                  class="px-4 py-2 rounded-full bg-slate-950 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs">
+            <i class="ph-fill ph-shopping-cart text-base text-sky-400"></i>
+            <span>Keranjang (<span id="acc-cart-count">0</span>)</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tipe HP Anda (Wajib untuk Casing / TG)</label>
+            <input type="text" id="acc-phone-model" placeholder="Contoh: Oppo A15 / Samsung A12 / Redmi Note 10 / iPhone 11"
+                   class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-bold" />
+          </div>
+          <div class="flex items-end gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="filterAccCat('Semua')" class="acc-cat-btn px-4 py-3 rounded-2xl text-xs font-extrabold bg-[#0284C7] text-white whitespace-nowrap">Semua</button>
+            <button type="button" onclick="filterAccCat('Casing HP')" class="acc-cat-btn px-4 py-3 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap">Casing HP</button>
+            <button type="button" onclick="filterAccCat('Tempered Glass (TG)')" class="acc-cat-btn px-4 py-3 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap">Tempered Glass (TG)</button>
+            <button type="button" onclick="filterAccCat('Casan & Kabel')" class="acc-cat-btn px-4 py-3 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap">Casan & Kabel</button>
+          </div>
+        </div>
+
+        <div id="acc-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <!-- Floating Cart Bar -->
+      <div id="floating-cart-bar" class="hidden sticky bottom-4 z-30 bg-slate-950 text-white rounded-2xl p-3.5 sm:px-5 shadow-2xl border border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#0284C7] flex items-center justify-center shrink-0">
+            <i class="ph-fill ph-shopping-cart text-xl"></i>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold"><span id="fcart-count">0</span> Item Aksesoris Dipilih</div>
+            <div class="text-sm font-mono font-extrabold text-sky-300" id="fcart-total">Rp0</div>
+          </div>
+        </div>
+        <button type="button" onclick="openCartCheckout()"
+                class="px-5 py-2.5 rounded-full bg-[#0284C7] hover:bg-sky-500 text-white text-xs font-extrabold transition active:scale-95">
+          Bayar Sekarang
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL A: PANEL KONFIRMASI ADMIN KONTER (DARI TAUTAN WA)                 -->
+  <!-- ======================================================================= -->
+  <div id="admin-approval-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs" onclick="closeAdminApprovalModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl animate-sheet" onclick="event.stopPropagation()">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-[#0369A1] p-5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-[#0284C7] text-white flex items-center justify-center shrink-0">
+            <i class="ph-fill ph-shield-check text-2xl"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold">Panel Konfirmasi Admin Konter</h3>
+            <p class="text-[11px] text-sky-200">Dari Tautan WhatsApp • Gunaminah Gadget</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminApprovalModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <!-- Step 1: Counter Owner Identity & Secret PIN Gate -->
+        <div id="admin-pin-gate" class="space-y-3.5">
+          <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-slate-800 space-y-1">
+            <div class="font-extrabold flex items-center gap-1.5 text-[#0369A1]">
+              <i class="ph-fill ph-lock-key text-base"></i>
+              <span>Akses Terbatas — Khusus Pemilik Konter</span>
+            </div>
+            <p>Tautan ini hanya dapat dibuka oleh pemilik <strong>Gunaminah Gadget</strong>. Masukkan nomor WhatsApp pemilik konter dan PIN rahasia Anda untuk membuka panel persetujuan.</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label for="admin-modal-owner-wa" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Nomor WA Pemilik Konter</label>
+              <input type="tel" id="admin-modal-owner-wa" inputmode="numeric" placeholder="0812xxxxxxxx"
+                     class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none font-mono text-sm font-extrabold text-slate-950" />
+            </div>
+
+            <div>
+              <label for="admin-modal-pin-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">PIN Rahasia Pemilik</label>
+              <input type="password" id="admin-modal-pin-input" maxlength="6" inputmode="numeric" placeholder="••••"
+                     onkeydown="if(event.key==='Enter') verifyAdminApprovalPin()"
+                     class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-center font-mono text-lg font-extrabold tracking-[0.4em]" />
+            </div>
+          </div>
+
+          <div id="admin-lockout-msg" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-700 text-center"></div>
+
+          <button type="button" onclick="verifyAdminApprovalPin()" id="btn-verify-owner-gate"
+                  class="w-full py-3.5 rounded-2xl bg-slate-950 hover:bg-[#0284C7] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition active:scale-95">
+            <i class="ph-fill ph-shield-check text-lg text-sky-400"></i>
+            <span>Verifikasi Pemilik Konter</span>
+          </button>
+        </div>
+
+        <!-- Step 2: Order Details & Approve / Reject Decision (Unlocked after PIN) -->
+        <div id="admin-decision-area" class="hidden space-y-4">
+          <div class="rounded-2xl bg-[#E0F2FE]/60 border border-sky-200 p-4 space-y-2 text-xs">
+            <div class="flex items-center justify-between border-b border-sky-200/70 pb-2">
+              <span class="font-extrabold text-[#0369A1]">DETAIL PESANAN VOUCHER WI-FI</span>
+              <span id="adm-order-id" class="font-mono font-extrabold text-slate-950">WFI-8492</span>
+            </div>
+            <div class="flex justify-between"><span class="text-slate-500">Nama Pembeli:</span><strong id="adm-buyer-name" class="text-slate-950">-</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">WhatsApp Pembeli:</span><strong id="adm-buyer-wa" class="font-mono text-slate-950">-</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Paket Wi-Fi:</span><strong id="adm-pkg-name" class="text-slate-950">-</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Nominal Tagihan:</span><strong id="adm-pkg-price" class="font-mono text-[#0369A1] text-sm">-</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Kode Voucher Disiapkan:</span><strong id="adm-voucher-code" class="font-mono text-slate-950 bg-sky-100 px-2 py-0.5 rounded-md">GMG-8492</strong></div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="text-slate-500">Status Saat Ini:</span>
+              <span id="adm-status-pill" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0369A1] font-extrabold text-[11px]">Menunggu Konfirmasi</span>
+            </div>
+          </div>
+
+          <!-- Two Decision Buttons -->
+          <div id="adm-action-buttons" class="space-y-2.5">
+            <button type="button" onclick="adminApproveVoucher()" id="btn-adm-approve"
+                    class="w-full py-3.5 px-4 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-sky-600/20 flex items-center justify-center gap-2 transition active:scale-95">
+              <i class="ph-fill ph-check-circle text-xl"></i>
+              <span id="btn-adm-approve-label">Setujui & Terbitkan Kode (GMG-8492)</span>
+            </button>
+
+            <button type="button" onclick="adminRejectVoucher()"
+                    class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+              <i class="ph-fill ph-x-circle text-lg"></i>
+              <span>Tolak / Batalkan Pesanan</span>
+            </button>
+          </div>
+
+          <!-- Post-Approval Result Box: 1-Click Send Code to Buyer WA -->
+          <div id="adm-approved-result" class="hidden rounded-2xl bg-sky-50 border-2 border-[#0284C7] p-4 space-y-3 text-center">
+            <div class="w-11 h-11 rounded-full bg-[#0284C7] text-white flex items-center justify-center mx-auto">
+              <i class="ph-fill ph-check-circle text-2xl"></i>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold text-[#0369A1]">PESANAN DISETUJUI & KODE AKTIF!</div>
+              <div class="text-xl font-mono font-extrabold text-slate-950 mt-0.5" id="adm-approved-code-big">GMG-8492</div>
+              <p class="text-[11px] text-slate-600 mt-1">Kode voucher pembeli sudah terbuka. Kirimkan kode aktif ke WhatsApp pembeli sekarang:</p>
+            </div>
+            <button type="button" onclick="sendApprovedCodeToBuyerWa()"
+                    class="w-full py-3.5 px-4 rounded-full bg-slate-950 hover:bg-[#0284C7] text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95">
+              <i class="ph-fill ph-whatsapp-logo text-xl text-sky-400"></i>
+              <span>Kirim Kode Voucher ke WA Pembeli</span>
+            </button>
+          </div>
+
+          <!-- Post-Rejection Result Box: 1-Click Send Cancellation Notice to Buyer WA -->
+          <div id="adm-rejected-result" class="hidden rounded-2xl bg-slate-100 border-2 border-slate-300 p-4 space-y-3 text-center">
+            <div class="w-11 h-11 rounded-full bg-slate-900 text-white flex items-center justify-center mx-auto">
+              <i class="ph-fill ph-x-circle text-2xl"></i>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">PESANAN DITOLAK / DIBATALKAN</div>
+              <p class="text-[11px] text-slate-600 mt-1">Kode voucher dibatalkan dan tidak dapat dipakai login. Kirim pemberitahuan pembatalan ke WhatsApp pembeli:</p>
+            </div>
+            <button type="button" onclick="sendRejectedInfoToBuyerWa()"
+                    class="w-full py-3.5 px-4 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95">
+              <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+              <span>Kirim Info Pembatalan ke WA Pembeli</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: SIMULASI LOGIN PORTAL WI-FI HOTSPOT HP PEMBELI                 -->
+  <!-- ======================================================================= -->
+  <div id="wifi-portal-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs" onclick="closeWifiPortalModal()">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="bg-gradient-to-r from-slate-950 via-[#0369A1] to-[#0284C7] p-5 text-white text-center relative">
+        <button type="button" onclick="closeWifiPortalModal()" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white">
+          <i class="ph-bold ph-x"></i>
+        </button>
+        <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-2">
+          <i class="ph-fill ph-wifi-high text-2xl text-sky-300"></i>
+        </div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-sky-200">Portal Login Hotspot</div>
+        <h3 class="text-base font-extrabold">Gunaminah-Gadget_Hotspot</h3>
+        <p class="text-[11px] text-white/85 mt-0.5">Powered by NetHome Unlimited</p>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="portal-login-form-area" class="space-y-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Masukkan Kode Voucher Wi-Fi</label>
+            <input type="text" id="portal-voucher-input" placeholder="Contoh: GMG-8492"
+                   class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-center text-lg font-mono font-extrabold uppercase tracking-widest text-slate-950" />
+          </div>
+
+          <button type="button" onclick="simulateWifiPortalConnect()"
+                  class="w-full py-3.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-sm shadow-md transition active:scale-95">
+            Hubungkan ke Internet
+          </button>
+
+          <p class="text-[11px] text-center text-slate-500">
+            Belum punya kode? Pilih paket voucher mulai <strong>Rp2.000</strong> di tab Voucher Wi-Fi.
+          </p>
+        </div>
+
+        <div id="portal-connected-area" class="hidden text-center space-y-3 py-2">
+          <div class="w-14 h-14 rounded-full bg-sky-100 text-[#0284C7] flex items-center justify-center mx-auto">
+            <i class="ph-fill ph-check-circle text-3xl"></i>
+          </div>
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-sky-50 text-[#0369A1] text-[11px] font-extrabold border border-sky-200">TERHUBUNG • INTERNET AKTIF</span>
+            <h4 class="text-base font-extrabold text-slate-950 mt-1.5" id="portal-active-pkg">Full 24 Jam</h4>
+            <p class="text-xs text-slate-500 font-mono" id="portal-active-code">Kode: GMG-8492</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-3 border border-slate-200 text-xs space-y-1 text-left">
+            <div class="flex justify-between"><span class="text-slate-500">Jaringan:</span><strong class="text-slate-900">NetHome Unlimited</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Kecepatan:</span><strong id="portal-active-speed" class="text-[#0369A1]">Up to 4 Mbps</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Sisa Durasi:</span><strong id="portal-active-dur" class="text-slate-950">23 Jam 59 Menit</strong></div>
+          </div>
+          <button type="button" onclick="resetPortalSim()" class="text-xs font-bold text-slate-500 hover:underline">
+            Ganti Kode Voucher Lain
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: AUTH PEMBELI (OTP WHATSAPP, FACE ID, SIDIK JARI)               -->
+  <!-- ======================================================================= -->
+  <div id="auth-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs" onclick="closeAuthModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-950">Masuk / Daftar Akun Pembeli</h3>
+          <p class="text-[11px] text-slate-500">Pilih metode autentikasi cepat & aman</p>
+        </div>
+        <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Panggilan</label>
+          <input type="text" id="auth-user-name" placeholder="Contoh: Bang Rudi"
+                 class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nomor WhatsApp</label>
+          <input type="tel" id="auth-wa-phone" placeholder="081288994455"
+                 class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#0284C7] outline-none text-sm font-mono font-bold" />
+        </div>
+      </div>
+
+      <!-- 3 Auth Method Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100">
+        <button type="button" onclick="switchAuthMethod('otp')" id="amethod-otp" class="py-2 rounded-xl text-xs font-extrabold bg-white text-[#0369A1] shadow-2xs">OTP WA</button>
+        <button type="button" onclick="switchAuthMethod('face')" id="amethod-face" class="py-2 rounded-xl text-xs font-bold text-slate-600">Verifikasi Muka</button>
+        <button type="button" onclick="switchAuthMethod('finger')" id="amethod-finger" class="py-2 rounded-xl text-xs font-bold text-slate-600">Sidik Jari</button>
+      </div>
+
+      <!-- Method A: OTP WhatsApp -->
+      <div id="aview-otp" class="space-y-3">
+        <button type="button" onclick="sendSimulatedOtp()"
+                class="w-full py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-extrabold">
+          Kirim Kode OTP ke WhatsApp
+        </button>
+
+        <div id="otp-sim-banner" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between text-xs">
+          <span>Kode OTP Simulasi: <strong id="otp-generated-code" class="font-mono text-sm text-slate-950">482910</strong></span>
+          <button type="button" onclick="pasteSimulatedOtp()" class="px-2.5 py-1 rounded-full bg-slate-950 text-white font-extrabold text-[11px]">Tempel Kode OTP</button>
+        </div>
+
+        <input type="text" id="auth-otp-input" maxlength="6" inputmode="numeric" placeholder="Masukkan 6 Digit Kode OTP"
+               class="w-full py-2.5 rounded-xl border-2 border-slate-200 text-center font-mono text-lg font-extrabold tracking-[0.35em]" />
+
+        <button type="button" onclick="completeOtpLogin()"
+                class="w-full py-3 rounded-full bg-slate-950 hover:bg-[#0284C7] text-white font-extrabold text-sm">
+          Verifikasi & Masuk
+        </button>
+      </div>
+
+      <!-- Method B: Face ID Verification -->
+      <div id="aview-face" class="hidden text-center space-y-3 py-2">
+        <div class="relative w-36 h-36 mx-auto rounded-3xl bg-slate-950 border-4 border-[#0284C7] overflow-hidden flex items-center justify-center">
+          <i class="ph-fill ph-smiley text-6xl text-sky-300/80"></i>
+          <div id="face-scan-bar" class="hidden absolute left-0 right-0 h-1 bg-sky-400 shadow-[0_0_12px_#38BDF8] animate-face-scan"></div>
+        </div>
+        <p id="face-status-text" class="text-xs text-slate-600">Posisikan wajah Anda di dalam bingkai kamera</p>
+        <button type="button" onclick="startFaceScanLogin()"
+                class="w-full py-3 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-sm">
+          Mulai Pindai Wajah
+        </button>
+      </div>
+
+      <!-- Method C: Fingerprint Verification -->
+      <div id="aview-finger" class="hidden text-center space-y-3 py-2">
+        <button type="button" onclick="startFingerprintLogin()"
+                class="w-24 h-24 rounded-full bg-sky-50 border-2 border-[#0284C7] text-[#0284C7] flex items-center justify-center mx-auto animate-finger">
+          <i class="ph-fill ph-fingerprint text-5xl"></i>
+        </button>
+        <p id="finger-status-text" class="text-xs text-slate-600">Ketuk sensor sidik jari di atas untuk masuk instan</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: VOUCHER & RIWAYAT SAYA                                         -->
+  <!-- ======================================================================= -->
+  <div id="history-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs" onclick="closeHistoryModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[86vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-950">Voucher Wi-Fi & Riwayat Pesanan</h3>
+          <p class="text-[11px] text-slate-500">Status persetujuan voucher Wi-Fi & catatan transaksi Anda</p>
+        </div>
+        <button type="button" onclick="closeHistoryModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+      <div id="history-list-container" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: BLUE-WHITE-BLACK PAYMENT BOTTOM SHEET                          -->
+  <!-- ======================================================================= -->
+  <div id="gopay-sheet" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-xs" onclick="closeGoPaySheet()">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-sheet" onclick="event.stopPropagation()">
+      <div class="pt-2.5 pb-3.5 px-5 border-b border-slate-100 shrink-0">
+        <div class="w-10 h-1.5 rounded-full bg-slate-200 mx-auto mb-3 sm:hidden"></div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
+              <i class="ph-fill ph-wallet text-xl"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-950">Pembayaran Gunaminah Gadget</h3>
+              <p class="text-[11px] text-slate-500">Pilih QRIS, GoPay, DANA, Transfer Bank, atau Tunai</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeGoPaySheet()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+            <i class="ph-bold ph-x"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div id="sheet-summary-box" class="rounded-2xl bg-[#E0F2FE]/60 border border-sky-200 p-4 space-y-1"></div>
+
+        <!-- Payment Options -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Metode Pembayaran</div>
+
+          <!-- QRIS -->
+          <div class="rounded-2xl border-2 border-[#0284C7] overflow-hidden" id="pcard-QRIS">
+            <label class="flex items-center justify-between p-3.5 cursor-pointer bg-white">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-950 text-white flex items-center justify-center font-extrabold text-xs">QRIS</div>
+                <div>
+                  <div class="text-sm font-extrabold text-slate-950">QRIS Gunaminah Gadget</div>
+                  <div class="text-[11px] text-slate-500">Scan via GoPay, DANA, OVO, ShopeePay & m-Banking</div>
+                </div>
+              </div>
+              <input type="radio" name="pay_opt" value="QRIS" checked onchange="selectPayOpt('QRIS')" class="w-5 h-5 accent-[#0284C7]">
+            </label>
+            <div id="pdetail-QRIS" class="px-4 pb-4 pt-2 bg-slate-50 border-t border-slate-100 flex items-center gap-4">
+              <div class="w-24 h-24 bg-white p-1.5 rounded-xl border border-slate-200 shrink-0">
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                  <rect width="120" height="120" fill="#fff"/>
+                  <rect x="8" y="8" width="28" height="28" rx="4" fill="none" stroke="#0F172A" stroke-width="5"/>
+                  <rect x="15" y="15" width="14" height="14" fill="#0F172A"/>
+                  <rect x="84" y="8" width="28" height="28" rx="4" fill="none" stroke="#0F172A" stroke-width="5"/>
+                  <rect x="91" y="15" width="14" height="14" fill="#0F172A"/>
+                  <rect x="8" y="84" width="28" height="28" rx="4" fill="none" stroke="#0F172A" stroke-width="5"/>
+                  <rect x="15" y="91" width="14" height="14" fill="#0F172A"/>
+                  <rect x="46" y="12" width="8" height="16" fill="#0F172A"/><rect x="64" y="18" width="12" height="8" fill="#0F172A"/>
+                  <rect x="12" y="48" width="18" height="8" fill="#0F172A"/><rect x="84" y="48" width="24" height="8" fill="#0F172A"/>
+                  <rect x="48" y="84" width="16" height="8" fill="#0F172A"/><rect x="84" y="84" width="24" height="24" rx="4" fill="#0F172A"/>
+                  <rect x="42" y="42" width="36" height="36" rx="8" fill="#0284C7"/>
+                  <text x="60" y="64" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">QRIS</text>
+                </svg>
+              </div>
+              <div class="text-xs space-y-1">
+                <div class="font-extrabold text-slate-950">GUNAMINAH GADGET</div>
+                <div class="text-[11px] text-slate-500">NMID: ID1026089412582</div>
+                <div class="text-[11px] text-[#0369A1] font-bold">Scan QRIS lalu klik tombol konfirmasi di bawah.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GoPay -->
+          <div class="rounded-2xl border-2 border-slate-200 overflow-hidden" id="pcard-GoPay">
+            <label class="flex items-center justify-between p-3.5 cursor-pointer bg-white">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center font-extrabold text-xs">GoPay</div>
+                <div>
+                  <div class="text-sm font-extrabold text-slate-950">Transfer GoPay</div>
+                  <div class="text-[11px] text-slate-500">0812-1402-5162 a.n GUNAMINAH GADGET</div>
+                </div>
+              </div>
+              <input type="radio" name="pay_opt" value="GoPay" onchange="selectPayOpt('GoPay')" class="w-5 h-5 accent-[#0284C7]">
+            </label>
+            <div id="pdetail-GoPay" class="hidden px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-sm font-mono font-extrabold text-[#0369A1]">0812-1402-5162</span>
+              <button type="button" onclick="copyText('081214025162', 'Nomor GoPay')" class="px-3 py-1.5 rounded-full bg-white border border-sky-200 text-xs font-extrabold text-[#0369A1]">Salin Nomor</button>
+            </div>
+          </div>
+
+          <!-- DANA -->
+          <div class="rounded-2xl border-2 border-slate-200 overflow-hidden" id="pcard-DANA">
+            <label class="flex items-center justify-between p-3.5 cursor-pointer bg-white">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-extrabold text-xs">DANA</div>
+                <div>
+                  <div class="text-sm font-extrabold text-slate-950">Transfer DANA</div>
+                  <div class="text-[11px] text-slate-500">0812-1402-5162 a.n GUNAMINAH GADGET</div>
+                </div>
+              </div>
+              <input type="radio" name="pay_opt" value="DANA" onchange="selectPayOpt('DANA')" class="w-5 h-5 accent-[#0284C7]">
+            </label>
+            <div id="pdetail-DANA" class="hidden px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-sm font-mono font-extrabold text-blue-700">0812-1402-5162</span>
+              <button type="button" onclick="copyText('081214025162', 'Nomor DANA')" class="px-3 py-1.5 rounded-full bg-white border border-blue-200 text-xs font-extrabold text-blue-700">Salin Nomor</button>
+            </div>
+          </div>
+
+          <!-- Transfer Bank -->
+          <div class="rounded-2xl border-2 border-slate-200 overflow-hidden" id="pcard-BANK">
+            <label class="flex items-center justify-between p-3.5 cursor-pointer bg-white">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center"><i class="ph-fill ph-bank text-xl"></i></div>
+                <div>
+                  <div class="text-sm font-extrabold text-slate-950">Transfer Bank (BNI / BCA / Mandiri)</div>
+                  <div class="text-[11px] text-slate-500">a.n GUNAMINAH GADGET</div>
+                </div>
+              </div>
+              <input type="radio" name="pay_opt" value="BANK" onchange="selectPayOpt('BANK')" class="w-5 h-5 accent-[#0284C7]">
+            </label>
+            <div id="pdetail-BANK" class="hidden px-4 py-3 bg-slate-50 border-t border-slate-100 space-y-2 text-xs">
+              <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-slate-200">
+                <span><strong>BNI:</strong> <span class="font-mono font-bold">0894125821</span></span>
+                <button type="button" onclick="copyText('0894125821', 'Rekening BNI')" class="px-2.5 py-1 rounded-full bg-sky-50 text-[#0369A1] font-extrabold">Salin</button>
+              </div>
+              <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-slate-200">
+                <span><strong>BCA:</strong> <span class="font-mono font-bold">6380492185</span></span>
+                <button type="button" onclick="copyText('6380492185', 'Rekening BCA')" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-extrabold">Salin</button>
+              </div>
+              <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-slate-200">
+                <span><strong>Mandiri:</strong> <span class="font-mono font-bold">1200098412734</span></span>
+                <button type="button" onclick="copyText('1200098412734', 'Rekening Mandiri')" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 font-extrabold">Salin</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bayar Tunai di Konter -->
+          <div class="rounded-2xl border-2 border-slate-200 overflow-hidden" id="pcard-TUNAI">
+            <label class="flex items-center justify-between p-3.5 cursor-pointer bg-white">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0369A1] flex items-center justify-center"><i class="ph-fill ph-money text-xl"></i></div>
+                <div>
+                  <div class="text-sm font-extrabold text-slate-950">Bayar Tunai di Konter</div>
+                  <div class="text-[11px] text-slate-500">Wajib konfirmasi via WA konter untuk terbit kode</div>
+                </div>
+              </div>
+              <input type="radio" name="pay_opt" value="TUNAI" onchange="selectPayOpt('TUNAI')" class="w-5 h-5 accent-[#0284C7]">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-white border-t border-slate-100 shrink-0 space-y-2">
+        <button type="button" onclick="finalizeBuyerPayment(false)" id="sheet-primary-btn"
+                class="w-full py-3.5 px-5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-sm shadow-lg shadow-sky-600/25 flex items-center justify-center gap-2 transition active:scale-95">
+          <i class="ph-fill ph-check-circle text-xl"></i>
+          <span>Saya Sudah Bayar (Proses Pesanan)</span>
+        </button>
+        <button type="button" onclick="finalizeBuyerPayment(true)"
+                class="w-full py-2.5 px-4 rounded-full bg-slate-950 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+          <i class="ph-fill ph-whatsapp-logo text-base text-sky-400"></i>
+          <span>Proses & Konfirmasi via WhatsApp Konter</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-950 text-white border-t border-slate-800 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-[#0284C7] text-white flex items-center justify-center"><i class="ph-fill ph-device-mobile-camera"></i></span>
+          <span class="font-extrabold text-white">Gunaminah Gadget</span>
+        </div>
+        <p class="text-xs text-slate-400">
+          Pasar Ular Plumpang, Rawabadak Selatan, Kec. Koja, Jakarta Utara 14230 • WA Konter: <strong class="font-mono text-sky-300">0812-1402-5162</strong> • Buka 08.00 – 22.00 WIB
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="https://wa.me/6281214025162?text=Halo%20Gunaminah%20Gadget%2C%20saya%20mau%20tanya%20layanan%20konter."
+           target="_blank" rel="noopener noreferrer"
+           class="px-4 py-2 rounded-full bg-[#0284C7] text-white text-xs font-extrabold hover:bg-sky-500 transition flex items-center gap-1.5">
+          <i class="ph-fill ph-whatsapp-logo text-sm"></i>
+          <span>Chat WA (0812-1402-5162)</span>
+        </a>
+        <a href="https://www.google.com/maps/search/?api=1&query=Pasar+Ular+Plumpang+Rawabadak+Selatan+Koja+Jakarta+Utara"
+           target="_blank" rel="noopener noreferrer"
+           class="px-4 py-2 rounded-full bg-white/10 text-sky-200 border border-white/15 text-xs font-extrabold hover:bg-white/20 transition">
+          Buka Lokasi di Google Maps
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT LOGIC                                                        -->
+  <!-- ======================================================================= -->
+  <script>
+    const KONTER_WA = '6281214025162';
+    const COUNTER_PIN = '1234';
+    let ownerFailedAttempts = 0;
+    let ownerLockoutUntil = 0;
+
+    const STORAGE_KEYS = {
+      USER: 'gmg_pembeli_user_v3',
+      ORDERS: 'gmg_pembeli_orders_v3',
+      CART: 'gmg_pembeli_cart_v3',
+      ADMIN_UNLOCKED: 'gmg_admin_unlocked_v3'
+    };
+
+    let currentUser = loadStorage(STORAGE_KEYS.USER, null);
+    let buyerOrders = loadStorage(STORAGE_KEYS.ORDERS, [
+      {
+        id: 'WFI-8492',
+        category: 'Voucher Wi-Fi',
+        title: 'Full 24 Jam (Up to 4 Mbps)',
+        buyerName: 'Bang Rudi',
+        buyerWa: '081288994455',
+        total: 5000,
+        payMethod: 'TUNAI',
+        voucherCode: 'GMG-8492',
+        durationText: '24 Jam',
+        speedText: 'Up to 4 Mbps',
+        status: 'pending',
+        time: 'Hari ini'
+      }
+    ]);
+    let accCart = loadStorage(STORAGE_KEYS.CART, []);
+
+    let activeLatestVoucherId = buyerOrders.find(o => o.category === 'Voucher Wi-Fi')?.id || null;
+    let activeApprovalOrderId = null;
+    let pendingCheckoutOrder = null;
+    let selectedPayMethod = 'QRIS';
+    let selectedEwallet = 'GoPay';
+    let selectedWifiPkgId = 'wfi-24h';
+    let selectedAccCategory = 'Semua';
+    let uploadedSellPhotos = [];
+    let currentGeneratedOtp = '';
+
+    // =========================================================================
+    // STORAGE & UTILITY HELPERS
+    // =========================================================================
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function saveStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        console.warn('Gagal menyimpan data lokal:', err);
+      }
+    }
+
+    function formatRupiah(num) {
+      return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function normalizeWaNumber(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) return '62' + digits.slice(1);
+      if (digits.startsWith('8')) return '62' + digits;
+      return digits;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const bgClass =
+        type === 'error' ? 'bg-rose-600' :
+        type === 'info' ? 'bg-slate-950' :
+        'bg-[#0284C7]';
+      el.className = `${bgClass} text-white px-4 py-3 rounded-full shadow-xl text-xs font-extrabold text-center transition-all duration-300 opacity-0 -translate-y-2`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('opacity-0', '-translate-y-2');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function copyText(text, label = 'Teks') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} berhasil disalin!`);
+      } catch (err) {
+        showToast('Gagal menyalin teks.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // MAIN CATALOG TAB NAVIGATION
+    // =========================================================================
+    function switchCatalogTab(tabName) {
+      const panels = document.querySelectorAll('.cat-panel');
+      panels.forEach(panel => panel.classList.add('hidden'));
+
+      const targetPanel = document.getElementById(`panel-${tabName}`);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      const tabBtns = document.querySelectorAll('.cat-tab-btn');
+      tabBtns.forEach(btn => {
+        btn.className = 'cat-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-1.5 sm:px-3 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold text-slate-700 hover:bg-sky-50 transition';
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.className = 'cat-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-1.5 sm:px-3 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-extrabold bg-[#0284C7] text-white shadow-xs transition';
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: TOP UP & TRANSFER (PULSA, E-WALLET, BANK, PLN)
+    // =========================================================================
+    function switchTopupSub(subName) {
+      document.querySelectorAll('.topup-sub-view').forEach(view => view.classList.add('hidden'));
+      const targetView = document.getElementById(`topup-view-${subName}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      document.querySelectorAll('.topup-sub-btn').forEach(btn => {
+        btn.className = 'topup-sub-btn py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-950 transition';
+      });
+      const activeSub = document.getElementById(`sub-topup-${subName}`);
+      if (activeSub) {
+        activeSub.className = 'topup-sub-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-[#0369A1] shadow-xs transition';
+      }
+    }
+
+    function detectOperator(phone) {
+      const clean = phone.replace(/\D/g, '');
+      if (clean.length < 4) return null;
+      const prefix = clean.slice(0, 4);
+      if (['0811','0812','0813','0821','0822','0823','0851','0852','0853'].includes(prefix)) {
+        return { name: 'Telkomsel', badge: 'bg-sky-100 text-[#0369A1]' };
+      }
+      if (['0814','0815','0816','0855','0856','0857','0858'].includes(prefix)) {
+        return { name: 'Indosat', badge: 'bg-slate-900 text-white' };
+      }
+      if (['0817','0818','0819','0859','0877','0878','0831','0832','0833','0838'].includes(prefix)) {
+        return { name: 'XL / Axis', badge: 'bg-blue-100 text-blue-800' };
+      }
+      if (['0895','0896','0897','0898','0899'].includes(prefix)) {
+        return { name: 'Tri (3)', badge: 'bg-slate-200 text-slate-900' };
+      }
+      if (['0881','0882','0883','0884','0885','0886','0887','0888','0889'].includes(prefix)) {
+        return { name: 'Smartfren', badge: 'bg-sky-100 text-[#0369A1]' };
+      }
+      return { name: 'All Operator', badge: 'bg-slate-200 text-slate-800' };
+    }
+
+    function handlePulsaPhone(value) {
+      const badge = document.getElementById('op-badge');
+      const op = detectOperator(value);
+      if (op) {
+        badge.className = `absolute right-3 px-3 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 ${op.badge}`;
+        badge.innerHTML = `<i class="ph-fill ph-broadcast"></i><span>${op.name}</span>`;
+      } else {
+        badge.className = 'absolute right-3 px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 text-xs font-extrabold flex items-center gap-1.5';
+        badge.innerHTML = `<i class="ph-fill ph-broadcast"></i><span>Operator</span>`;
+      }
+    }
+
+    function setSamplePulsa(num) {
+      const input = document.getElementById('pulsa-phone');
+      input.value = num;
+      handlePulsaPhone(num);
+    }
+
+    function togglePulsaMode(mode) {
+      const btnReg = document.getElementById('btn-mode-reguler');
+      const btnKuo = document.getElementById('btn-mode-kuota');
+      const gridReg = document.getElementById('grid-pulsa-reguler');
+      const gridKuo = document.getElementById('grid-pulsa-kuota');
+
+      if (mode === 'reguler') {
+        btnReg.className = 'px-4 py-2 rounded-full text-xs font-extrabold bg-[#0284C7] text-white';
+        btnKuo.className = 'px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700';
+        gridReg.classList.remove('hidden');
+        gridKuo.classList.add('hidden');
+        gridKuo.classList.remove('grid');
+      } else {
+        btnKuo.className = 'px-4 py-2 rounded-full text-xs font-extrabold bg-[#0284C7] text-white';
+        btnReg.className = 'px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700';
+        gridKuo.classList.remove('hidden');
+        gridKuo.classList.add('grid');
+        gridReg.classList.add('hidden');
+      }
+    }
+
+    function renderTopupCatalogs() {
+      const pulsaItems = [
+        { nom: 5000, price: 7000 },
+        { nom: 10000, price: 12000 },
+        { nom: 15000, price: 17000 },
+        { nom: 20000, price: 22000 },
+        { nom: 25000, price: 27000 },
+        { nom: 50000, price: 52000 },
+        { nom: 100000, price: 102000 },
+        { nom: 200000, price: 202000 }
+      ];
+      document.getElementById('grid-pulsa-reguler').innerHTML = pulsaItems.map(item => `
+        <button type="button" onclick="checkoutPulsaItem('Pulsa ${item.nom.toLocaleString('id-ID')}', ${item.price})"
+                class="p-4 rounded-2xl border-2 border-slate-200 hover:border-[#0284C7] bg-white hover:bg-sky-50/60 text-left transition active:scale-95">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Pulsa Reguler</div>
+          <div class="text-lg font-mono font-extrabold text-slate-950 mt-0.5">${item.nom.toLocaleString('id-ID')}</div>
+          <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#0369A1]">${formatRupiah(item.price)}</span>
+            <span class="text-[11px] font-extrabold text-slate-950">Beli →</span>
+          </div>
+        </button>
+      `).join('');
+
+      const kuotaItems = [
+        { title: 'Kuota Harian 3GB / 3 Hari', desc: 'Full 24 jam semua jaringan', price: 14000 },
+        { title: 'Kuota Mingguan 10GB / 7 Hari', desc: 'Kuota utama 24 jam tanpa pembagian', price: 29000 },
+        { title: 'Paket Bulanan 18GB / 30 Hari', desc: 'Kuota nasional 24 jam', price: 52000 },
+        { title: 'Super Kuota 35GB / 30 Hari', desc: '28GB Utama + 7GB Sosmed', price: 79000 },
+        { title: 'Combo Unlimited 60GB / 30 Hari', desc: 'Kuota besar + Unlimited WA & TikTok', price: 110000 },
+        { title: 'Combo Sultan 95GB / 30 Hari', desc: 'Jaringan prioritas + Bebas Nelpon', price: 149000 }
+      ];
+      document.getElementById('grid-pulsa-kuota').innerHTML = kuotaItems.map(item => `
+        <button type="button" onclick="checkoutPulsaItem('${item.title}', ${item.price})"
+                class="p-4 rounded-2xl border-2 border-slate-200 hover:border-[#0284C7] bg-white hover:bg-sky-50/60 text-left transition active:scale-95 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-slate-950">${item.title}</span>
+              <span class="text-sm font-mono font-extrabold text-[#0369A1] shrink-0">${formatRupiah(item.price)}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">${item.desc}</p>
+          </div>
+          <div class="text-right text-xs font-extrabold text-slate-950 mt-2">Pilih Paket →</div>
+        </button>
+      `).join('');
+
+      // E-Wallet
+      const wallets = ['DANA', 'GoPay', 'OVO', 'ShopeePay', 'LinkAja'];
+      document.getElementById('ewallet-list-grid').innerHTML = wallets.map(w => `
+        <button type="button" onclick="selectEwalletProvider('${w}')"
+                class="p-3 rounded-2xl border-2 text-center text-xs font-extrabold transition ${selectedEwallet === w ? 'border-[#0284C7] bg-sky-50 text-[#0369A1]' : 'border-slate-200 bg-white text-slate-700'}">
+          ${w}
+        </button>
+      `).join('');
+
+      const ewNominals = [10000, 20000, 50000, 100000, 200000, 500000];
+      document.getElementById('ewallet-nom-grid').innerHTML = ewNominals.map(nom => `
+        <button type="button" onclick="checkoutEwallet(${nom})"
+                class="p-4 rounded-2xl border-2 border-slate-200 hover:border-[#0284C7] bg-white text-left transition active:scale-95">
+          <div class="text-[11px] text-slate-500">Top Up ${selectedEwallet}</div>
+          <div class="text-base font-mono font-extrabold text-slate-950 mt-0.5">${formatRupiah(nom)}</div>
+          <div class="text-xs font-extrabold text-[#0369A1] mt-1.5">Bayar ${formatRupiah(nom + 2000)} →</div>
+        </button>
+      `).join('');
+
+      // Token PLN
+      const plnItems = [
+        { nom: 20000, price: 22500, est: '± 13,2 kWh' },
+        { nom: 50000, price: 52500, est: '± 33,1 kWh' },
+        { nom: 100000, price: 102500, est: '± 66,2 kWh' },
+        { nom: 200000, price: 202500, est: '± 132,4 kWh' },
+        { nom: 500000, price: 502500, est: '± 331,1 kWh' }
+      ];
+      document.getElementById('pln-list-grid').innerHTML = plnItems.map(p => `
+        <button type="button" onclick="checkoutPln(${p.nom}, ${p.price}, '${p.est}')"
+                class="p-4 rounded-2xl border-2 border-slate-200 hover:border-[#0284C7] bg-white text-left transition active:scale-95">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-full bg-slate-950 text-white text-[10px] font-extrabold">Token PLN</span>
+            <span class="text-[11px] text-slate-500">${p.est}</span>
+          </div>
+          <div class="text-lg font-mono font-extrabold text-slate-950 mt-1.5">${formatRupiah(p.nom)}</div>
+          <div class="text-xs font-extrabold text-[#0369A1] mt-1">Bayar ${formatRupiah(p.price)} →</div>
+        </button>
+      `).join('');
+    }
+
+    function checkoutPulsaItem(title, price) {
+      const phone = document.getElementById('pulsa-phone').value.trim();
+      if (phone.replace(/\D/g, '').length < 9) {
+        showToast('Masukkan nomor HP tujuan terlebih dahulu!', 'error');
+        document.getElementById('pulsa-phone').focus();
+        return;
+      }
+      const op = detectOperator(phone)?.name || 'All Operator';
+      openGoPaySheet({
+        category: 'Top Up Pulsa & Kuota',
+        title: `${title} (${op})`,
+        detail: `Nomor Tujuan: ${phone}`,
+        total: price
+      });
+    }
+
+    function selectEwalletProvider(name) {
+      selectedEwallet = name;
+      renderTopupCatalogs();
+    }
+
+    function checkoutEwallet(nom) {
+      const phone = document.getElementById('ewallet-target-input').value.trim();
+      if (phone.replace(/\D/g, '').length < 9) {
+        showToast('Masukkan nomor HP tujuan e-wallet!', 'error');
+        document.getElementById('ewallet-target-input').focus();
+        return;
+      }
+      openGoPaySheet({
+        category: 'Top Up E-Wallet',
+        title: `Top Up ${selectedEwallet} ${formatRupiah(nom)}`,
+        detail: `Nomor Tujuan: ${phone} (Admin Rp2.000)`,
+        total: nom + 2000
+      });
+    }
+
+    function updateBankFeePreview() {
+      const amount = parseInt(document.getElementById('bank-transfer-amount').value, 10) || 0;
+      const fee = 2500;
+      document.getElementById('bank-fee-label').textContent = formatRupiah(fee);
+      document.getElementById('bank-total-label').textContent = `Total Bayar: ${formatRupiah(amount + fee)}`;
+    }
+
+    function checkoutBankTransfer() {
+      const bank = document.getElementById('bank-dest-select').value;
+      const acc = document.getElementById('bank-acc-num').value.trim();
+      const holder = document.getElementById('bank-acc-holder').value.trim();
+      const amount = parseInt(document.getElementById('bank-transfer-amount').value, 10) || 0;
+
+      if (acc.replace(/\D/g, '').length < 6) {
+        showToast('Masukkan nomor rekening tujuan yang valid!', 'error');
+        return;
+      }
+      if (amount < 10000) {
+        showToast('Minimal transfer Rp10.000!', 'error');
+        return;
+      }
+
+      openGoPaySheet({
+        category: 'Transfer Bank',
+        title: `Transfer Bank ${bank} (${formatRupiah(amount)})`,
+        detail: `Rek: ${acc}${holder ? ' • a.n ' + holder : ''} (Admin Rp2.500)`,
+        total: amount + 2500
+      });
+    }
+
+    function checkoutPln(nom, price, est) {
+      const meter = document.getElementById('pln-meter-input').value.trim();
+      const owner = document.getElementById('pln-owner-input').value.trim();
+      if (meter.length < 11) {
+        showToast('Nomor meter / ID Pelanggan PLN wajib 11-12 digit!', 'error');
+        document.getElementById('pln-meter-input').focus();
+        return;
+      }
+      openGoPaySheet({
+        category: 'Token Listrik PLN',
+        title: `Token PLN ${formatRupiah(nom)} (${est})`,
+        detail: `ID Meter: ${meter}${owner ? ' • a.n ' + owner : ''}`,
+        total: price
+      });
+    }
+
+    // =========================================================================
+    // TAB 2: VOUCHER WI-FI NETHOME UNLIMITED + TAUTAN KONFIRMASI ADMIN KONTER
+    // =========================================================================
+    const wifiPackages = [
+      { id: 'wfi-3h', name: 'Paket Ngebut 3 Jam', duration: '3 Jam', speed: 'Up to 4 Mbps', price: 2000, tag: 'Hemat' },
+      { id: 'wfi-24h', name: 'Full 24 Jam', duration: '24 Jam', speed: 'Up to 4 Mbps', price: 5000, tag: 'Terlaris' },
+      { id: 'wfi-3d', name: 'Paket 3 Hari', duration: '3 Hari (72 Jam)', speed: 'Up to 5 Mbps', price: 12000, tag: 'Favorit' },
+      { id: 'wfi-7d', name: 'Paket Mingguan (7 Hari)', duration: '7 Hari', speed: 'Up to 5 Mbps', price: 22000, tag: 'Cuan' },
+      { id: 'wfi-30d', name: 'Paket Bulanan (30 Hari)', duration: '30 Hari', speed: 'Up to 6 Mbps', price: 65000, tag: 'Full Sebulan' }
+    ];
+
+    function renderWifiPackages() {
+      const grid = document.getElementById('wifi-packages-grid');
+      grid.innerHTML = wifiPackages.map(pkg => {
+        const isSelected = pkg.id === selectedWifiPkgId;
+        return `
+          <button type="button" onclick="selectWifiPackage('${pkg.id}')"
+                  class="p-4 rounded-2xl border-2 text-left transition active:scale-95 flex flex-col justify-between ${isSelected ? 'border-[#0284C7] bg-sky-50/80 shadow-xs' : 'border-slate-200 bg-white hover:border-sky-200'}">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isSelected ? 'bg-slate-950 text-white' : 'bg-slate-100 text-slate-700'}">${pkg.tag}</span>
+                <span class="text-[11px] font-bold text-[#0369A1]">${pkg.speed}</span>
+              </div>
+              <div class="text-base font-extrabold text-slate-950 mt-2">${pkg.name}</div>
+              <div class="text-xs text-slate-500 mt-0.5">Masa aktif: ${pkg.duration} • Unlimited Tanpa FUP</div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center justify-between">
+              <span class="text-lg font-mono font-extrabold text-[#0369A1]">${formatRupiah(pkg.price)}</span>
+              <span class="text-xs font-extrabold ${isSelected ? 'text-slate-950' : 'text-slate-400'}">${isSelected ? 'Terpilih ✓' : 'Pilih'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const activePkg = wifiPackages.find(p => p.id === selectedWifiPkgId) || wifiPackages[1];
+      document.getElementById('wifi-selected-name').textContent = `${activePkg.name} (${activePkg.speed})`;
+      document.getElementById('wifi-selected-price').textContent = formatRupiah(activePkg.price);
+    }
+
+    function selectWifiPackage(pkgId) {
+      selectedWifiPkgId = pkgId;
+      renderWifiPackages();
+    }
+
+    function checkoutWifiVoucher() {
+      const buyerName = document.getElementById('wifi-buyer-name').value.trim();
+      const buyerWa = document.getElementById('wifi-buyer-wa').value.trim();
+
+      if (!buyerName) {
+        showToast('Isi nama pembeli terlebih dahulu!', 'error');
+        document.getElementById('wifi-buyer-name').focus();
+        return;
+      }
+      if (buyerWa.replace(/\D/g, '').length < 9) {
+        showToast('Isi nomor WhatsApp pembeli yang aktif!', 'error');
+        document.getElementById('wifi-buyer-wa').focus();
+        return;
+      }
+
+      const pkg = wifiPackages.find(p => p.id === selectedWifiPkgId) || wifiPackages[1];
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      const orderId = `WFI-${randomNum}`;
+      const generatedVoucherCode = `GMG-${randomNum}`;
+
+      openGoPaySheet({
+        isWifiVoucher: true,
+        orderId,
+        voucherCode: generatedVoucherCode,
+        category: 'Voucher Wi-Fi',
+        title: `${pkg.name} (${pkg.speed})`,
+        detail: `Pembeli: ${buyerName} (${buyerWa})`,
+        buyerName,
+        buyerWa,
+        durationText: pkg.duration,
+        speedText: pkg.speed,
+        total: pkg.price
+      });
+    }
+
+    function generateApprovalSignature(orderId, voucherCode) {
+      const secretSeed = `${KONTER_WA}|${COUNTER_PIN}|${String(orderId || '').trim()}|${String(voucherCode || '').trim()}`;
+      let hash = 2166136261;
+      for (let i = 0; i < secretSeed.length; i++) {
+        hash ^= secretSeed.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(36).toUpperCase();
+    }
+
+    function buildAdminApprovalUrl(order) {
+      const baseUrl = window.location.href.split('?')[0];
+      const sig = generateApprovalSignature(order.id, order.voucherCode);
+      const params = new URLSearchParams({
+        approve: order.id,
+        name: order.buyerName || 'Pembeli',
+        wa: order.buyerWa || '',
+        pkg: order.title,
+        price: String(order.total),
+        code: order.voucherCode,
+        sig
+      });
+      return `${baseUrl}?${params.toString()}`;
+    }
+
+    function renderLatestVoucherCard() {
+      const banner = document.getElementById('latest-voucher-banner');
+      const order = buyerOrders.find(o => o.id === activeLatestVoucherId) || buyerOrders.find(o => o.category === 'Voucher Wi-Fi');
+
+      if (!order) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      activeLatestVoucherId = order.id;
+      banner.classList.remove('hidden');
+
+      const statusIcon = document.getElementById('vcard-status-icon');
+      const statusTitle = document.getElementById('vcard-status-title');
+      const pkgTitle = document.getElementById('vcard-pkg-title');
+      const orderBadge = document.getElementById('vcard-order-badge');
+      const codeText = document.getElementById('vcard-code-text');
+      const lockPill = document.getElementById('vcard-lock-pill');
+      const validInfo = document.getElementById('vcard-valid-info');
+      const unlockedActions = document.getElementById('vcard-unlocked-actions');
+      const lockedActions = document.getElementById('vcard-locked-actions');
+      const approvalLinkBox = document.getElementById('vcard-approval-link-box');
+
+      pkgTitle.textContent = `${order.title} • ${order.buyerName}`;
+      orderBadge.textContent = `ID: ${order.id}`;
+
+      if (order.status === 'approved') {
+        statusIcon.className = 'w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center shrink-0';
+        statusIcon.innerHTML = `<i class="ph-fill ph-check-circle text-xl"></i>`;
+        statusTitle.className = 'text-xs font-extrabold text-sky-300';
+        statusTitle.textContent = 'VOUCHER WI-FI AKTIF & SIAP PAKAI';
+
+        codeText.className = 'text-2xl sm:text-3xl font-mono font-extrabold tracking-widest text-white select-all';
+        codeText.textContent = order.voucherCode;
+
+        lockPill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/25 text-sky-200 border border-sky-400/40 text-[11px] font-extrabold';
+        lockPill.innerHTML = `<i class="ph-fill ph-check-circle"></i><span>Aktif</span>`;
+
+        validInfo.textContent = `Kode voucher sudah disetujui konter. Hubungkan HP ke Wi-Fi "Gunaminah-Gadget_Hotspot" lalu masukkan kode di atas.`;
+        unlockedActions.classList.remove('hidden');
+        lockedActions.classList.add('hidden');
+        approvalLinkBox.classList.add('hidden');
+      } else if (order.status === 'rejected') {
+        statusIcon.className = 'w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0';
+        statusIcon.innerHTML = `<i class="ph-fill ph-x-circle text-xl"></i>`;
+        statusTitle.className = 'text-xs font-extrabold text-rose-400';
+        statusTitle.textContent = 'PESANAN VOUCHER DIBATALKAN / DITOLAK';
+
+        codeText.className = 'text-2xl sm:text-3xl font-mono font-extrabold tracking-widest text-rose-400 line-through select-none';
+        codeText.textContent = 'DIBATALKAN';
+
+        lockPill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40 text-[11px] font-extrabold';
+        lockPill.innerHTML = `<i class="ph-fill ph-x-circle"></i><span>Ditolak</span>`;
+
+        validInfo.textContent = 'Pesanan ini dibatalkan oleh admin konter. Silakan buat pesanan ulang jika ingin membeli voucher.';
+        unlockedActions.classList.add('hidden');
+        lockedActions.classList.add('hidden');
+        approvalLinkBox.classList.add('hidden');
+      } else {
+        statusIcon.className = 'w-9 h-9 rounded-xl bg-sky-400 text-slate-950 flex items-center justify-center shrink-0';
+        statusIcon.innerHTML = `<i class="ph-fill ph-lock-key text-xl"></i>`;
+        statusTitle.className = 'text-xs font-extrabold text-sky-300';
+        statusTitle.textContent = 'MENUNGGU KONFIRMASI KONTER (KODE TERKUNCI)';
+
+        codeText.className = 'text-2xl sm:text-3xl font-mono font-extrabold tracking-widest text-slate-400 select-none';
+        codeText.textContent = 'GMG-••••';
+
+        lockPill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 text-[11px] font-extrabold';
+        lockPill.innerHTML = `<i class="ph-fill ph-lock-key"></i><span>Terkunci</span>`;
+
+        validInfo.textContent = 'Kirim konfirmasi ke WA Konter terlebih dahulu. Kode voucher otomatis terbuka setelah disetujui admin konter.';
+        unlockedActions.classList.add('hidden');
+        lockedActions.classList.remove('hidden');
+        approvalLinkBox.classList.remove('hidden');
+      }
+    }
+
+    function sendCashWifiToWaWithApprovalLink(orderId) {
+      const order = buyerOrders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const approvalUrl = buildAdminApprovalUrl(order);
+      const waMessage =
+`Halo *Gunaminah Gadget*! Saya ingin konfirmasi pembelian *Voucher Wi-Fi*:
+
+*ID Pesanan:* ${order.id}
+*Nama Pembeli:* ${order.buyerName}
+*No. WA Pembeli:* ${order.buyerWa}
+*Paket Wi-Fi:* ${order.title}
+*Nominal:* ${formatRupiah(order.total)} (${order.payMethod})
+
+*Tautan Konfirmasi Admin Konter (Klik untuk Setujui & Terbitkan Kode):*
+${approvalUrl}
+
+_(Terima kasih kak!)_`;
+
+      window.open(`https://wa.me/${KONTER_WA}?text=${encodeURIComponent(waMessage)}`, '_blank', 'noopener,noreferrer');
+      showToast('Membuka WhatsApp konter beserta tautan konfirmasi!');
+    }
+
+    function copyLatestVoucherCode() {
+      const code = document.getElementById('vcard-code-text').textContent.trim();
+      if (!code || code.includes('•')) return;
+      copyText(code, 'Kode Voucher Wi-Fi');
+    }
+
+    // =========================================================================
+    // ADMIN COUNTER APPROVAL MODAL (OWNER-ONLY VERIFICATION)
+    // =========================================================================
+    function openAdminApprovalModalById(orderId) {
+      const order = buyerOrders.find(o => o.id === orderId);
+      if (!order) {
+        showToast('Data pesanan voucher tidak ditemukan.', 'error');
+        return;
+      }
+      activeApprovalOrderId = order.id;
+
+      document.getElementById('adm-order-id').textContent = order.id;
+      document.getElementById('adm-buyer-name').textContent = order.buyerName || '-';
+      document.getElementById('adm-buyer-wa').textContent = order.buyerWa || '-';
+      document.getElementById('adm-pkg-name').textContent = order.title;
+      document.getElementById('adm-pkg-price').textContent = `${formatRupiah(order.total)} (${order.payMethod})`;
+      document.getElementById('adm-voucher-code').textContent = order.voucherCode;
+      document.getElementById('btn-adm-approve-label').textContent = `Setujui & Terbitkan Kode (${order.voucherCode})`;
+      document.getElementById('adm-approved-code-big').textContent = order.voucherCode;
+
+      updateAdminDecisionStateUI(order);
+
+      const isUnlocked = sessionStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED) === 'true';
+      if (isUnlocked) {
+        document.getElementById('admin-pin-gate').classList.add('hidden');
+        document.getElementById('admin-decision-area').classList.remove('hidden');
+      } else {
+        document.getElementById('admin-pin-gate').classList.remove('hidden');
+        document.getElementById('admin-decision-area').classList.add('hidden');
+        document.getElementById('admin-modal-owner-wa').value = '';
+        document.getElementById('admin-modal-pin-input').value = '';
+        document.getElementById('admin-lockout-msg').classList.add('hidden');
+      }
+
+      const modal = document.getElementById('admin-approval-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminApprovalModal() {
+      const modal = document.getElementById('admin-approval-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyAdminApprovalPin() {
+      const now = Date.now();
+      const lockBox = document.getElementById('admin-lockout-msg');
+
+      if (now < ownerLockoutUntil) {
+        const sisa = Math.ceil((ownerLockoutUntil - now) / 1000);
+        lockBox.textContent = `Akses terkunci sementara karena salah verifikasi. Coba lagi dalam ${sisa} detik.`;
+        lockBox.classList.remove('hidden');
+        return;
+      }
+
+      const ownerWaInput = normalizeWaNumber(document.getElementById('admin-modal-owner-wa').value.trim());
+      const pinVal = document.getElementById('admin-modal-pin-input').value.trim();
+
+      if (ownerWaInput !== KONTER_WA || pinVal !== COUNTER_PIN) {
+        ownerFailedAttempts += 1;
+        if (ownerFailedAttempts >= 3) {
+          ownerLockoutUntil = Date.now() + 30000;
+          ownerFailedAttempts = 0;
+          lockBox.textContent = 'Akses ditolak! Halaman ini khusus untuk Pemilik Konter Gunaminah Gadget (terkunci 30 detik).';
+        } else {
+          lockBox.textContent = `Nomor WA pemilik atau PIN salah! Sisa percobaan: ${3 - ownerFailedAttempts}x.`;
+        }
+        lockBox.classList.remove('hidden');
+        showToast('Verifikasi pemilik konter gagal!', 'error');
+        return;
+      }
+
+      ownerFailedAttempts = 0;
+      lockBox.classList.add('hidden');
+      sessionStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, 'true');
+      document.getElementById('admin-pin-gate').classList.add('hidden');
+      document.getElementById('admin-decision-area').classList.remove('hidden');
+      showToast('Identitas pemilik konter terverifikasi!');
+    }
+
+    function updateAdminDecisionStateUI(order) {
+      const statusPill = document.getElementById('adm-status-pill');
+      const actionButtons = document.getElementById('adm-action-buttons');
+      const approvedBox = document.getElementById('adm-approved-result');
+      const rejectedBox = document.getElementById('adm-rejected-result');
+
+      if (order.status === 'approved') {
+        statusPill.className = 'px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0369A1] font-extrabold text-[11px]';
+        statusPill.textContent = 'Disetujui & Kode Aktif';
+        actionButtons.classList.add('hidden');
+        approvedBox.classList.remove('hidden');
+        rejectedBox.classList.add('hidden');
+      } else if (order.status === 'rejected') {
+        statusPill.className = 'px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-extrabold text-[11px]';
+        statusPill.textContent = 'Ditolak / Dibatalkan';
+        actionButtons.classList.add('hidden');
+        approvedBox.classList.add('hidden');
+        rejectedBox.classList.remove('hidden');
+      } else {
+        statusPill.className = 'px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0369A1] font-extrabold text-[11px]';
+        statusPill.textContent = 'Menunggu Konfirmasi';
+        actionButtons.classList.remove('hidden');
+        approvedBox.classList.add('hidden');
+        rejectedBox.classList.add('hidden');
+      }
+    }
+
+    function adminApproveVoucher() {
+      const order = buyerOrders.find(o => o.id === activeApprovalOrderId);
+      if (!order) return;
+      order.status = 'approved';
+      saveStorage(STORAGE_KEYS.ORDERS, buyerOrders);
+      updateAdminDecisionStateUI(order);
+      renderLatestVoucherCard();
+      updateHistoryBadge();
+      showToast(`Kode voucher ${order.voucherCode} resmi disetujui & dibuka!`);
+    }
+
+    function adminRejectVoucher() {
+      const order = buyerOrders.find(o => o.id === activeApprovalOrderId);
+      if (!order) return;
+      order.status = 'rejected';
+      saveStorage(STORAGE_KEYS.ORDERS, buyerOrders);
+      updateAdminDecisionStateUI(order);
+      renderLatestVoucherCard();
+      updateHistoryBadge();
+      showToast(`Pesanan ${order.id} ditolak / dibatalkan.`, 'info');
+    }
+
+    function sendApprovedCodeToBuyerWa() {
+      const order = buyerOrders.find(o => o.id === activeApprovalOrderId);
+      if (!order) return;
+      const buyerWaFormatted = normalizeWaNumber(order.buyerWa);
+      const msg =
+`Halo *${order.buyerName}*! Pembayaran *Voucher Wi-Fi Gunaminah Gadget* Anda sudah dikonfirmasi ✅
+
+*ID Pesanan:* ${order.id}
+*Paket:* ${order.title}
+*Kode Voucher Aktif:* *${order.voucherCode}*
+
+*Cara Login Wi-Fi:*
+1. Sambungkan HP ke Wi-Fi *Gunaminah-Gadget_Hotspot*
+2. Masukkan kode *${order.voucherCode}* pada halaman login
+3. Selamat menikmati internet kencang NetHome Unlimited!`;
+
+      window.open(`https://wa.me/${buyerWaFormatted}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function sendRejectedInfoToBuyerWa() {
+      const order = buyerOrders.find(o => o.id === activeApprovalOrderId);
+      if (!order) return;
+      const buyerWaFormatted = normalizeWaNumber(order.buyerWa);
+      const msg =
+`Halo *${order.buyerName}*, mohon maaf pesanan *Voucher Wi-Fi* (${order.id} - ${order.title}) di *Gunaminah Gadget* dibatalkan karena pembayaran belum terkonfirmasi. Silakan hubungi konter atau lakukan pemesanan ulang ya kak. Terima kasih!`;
+
+      window.open(`https://wa.me/${buyerWaFormatted}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function checkUrlApprovalParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const approveId = params.get('approve');
+        if (!approveId) return;
+
+        const codeParam = params.get('code') || approveId.replace('WFI', 'GMG');
+        const sigParam = params.get('sig') || '';
+        const expectedSig = generateApprovalSignature(approveId, codeParam);
+
+        if (sigParam && sigParam !== expectedSig) {
+          showToast('Tautan persetujuan tidak valid atau telah dimodifikasi!', 'error');
+          return;
+        }
+
+        let existing = buyerOrders.find(o => o.id === approveId);
+        if (!existing) {
+          existing = {
+            id: approveId,
+            category: 'Voucher Wi-Fi',
+            title: params.get('pkg') || 'Paket Voucher Wi-Fi',
+            buyerName: params.get('name') || 'Pembeli Wi-Fi',
+            buyerWa: params.get('wa') || '',
+            total: parseInt(params.get('price') || '5000', 10),
+            payMethod: 'TUNAI',
+            voucherCode: codeParam,
+            durationText: 'Sesuai Paket',
+            speedText: 'NetHome Unlimited',
+            status: 'pending',
+            time: 'Dari Tautan WA'
+          };
+          buyerOrders.unshift(existing);
+          saveStorage(STORAGE_KEYS.ORDERS, buyerOrders);
+        }
+
+        activeLatestVoucherId = existing.id;
+        switchCatalogTab('wifi');
+        renderLatestVoucherCard();
+        openAdminApprovalModalById(existing.id);
+      } catch (err) {
+        console.warn('Gagal memproses parameter URL:', err);
+      }
+    }
+
+    // =========================================================================
+    // WI-FI HOTSPOT CAPTIVE PORTAL SIMULATION MODAL
+    // =========================================================================
+    function openWifiPortalModal(prefillCode = '') {
+      const input = document.getElementById('portal-voucher-input');
+      input.value = prefillCode && !prefillCode.includes('•') ? prefillCode : '';
+      resetPortalSim();
+
+      const modal = document.getElementById('wifi-portal-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWifiPortalModal() {
+      const modal = document.getElementById('wifi-portal-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetPortalSim() {
+      document.getElementById('portal-login-form-area').classList.remove('hidden');
+      document.getElementById('portal-connected-area').classList.add('hidden');
+    }
+
+    function simulateWifiPortalConnect() {
+      const code = document.getElementById('portal-voucher-input').value.trim().toUpperCase();
+      if (!code) {
+        showToast('Masukkan kode voucher Wi-Fi terlebih dahulu!', 'error');
+        return;
+      }
+
+      const matchedOrder = buyerOrders.find(o => o.category === 'Voucher Wi-Fi' && o.voucherCode.toUpperCase() === code);
+      if (matchedOrder && matchedOrder.status === 'pending') {
+        showToast('Kode voucher ini belum dikonfirmasi oleh admin konter!', 'error');
+        return;
+      }
+      if (matchedOrder && matchedOrder.status === 'rejected') {
+        showToast('Kode voucher ini sudah dibatalkan oleh konter!', 'error');
+        return;
+      }
+
+      document.getElementById('portal-active-pkg').textContent = matchedOrder ? matchedOrder.title : 'Paket Hotspot NetHome';
+      document.getElementById('portal-active-code').textContent = `Kode: ${code}`;
+      document.getElementById('portal-active-speed').textContent = matchedOrder?.speedText || 'Up to 5 Mbps';
+      document.getElementById('portal-active-dur').textContent = matchedOrder?.durationText || 'Aktif Sesuai Paket';
+
+      document.getElementById('portal-login-form-area').classList.add('hidden');
+      document.getElementById('portal-connected-area').classList.remove('hidden');
+      showToast('Berhasil terhubung ke Gunaminah-Gadget_Hotspot!');
+    }
+
+    // =========================================================================
+    // TAB 3: SERVIS HP + PESAN TAMBAHAN + CEK NOTA
+    // =========================================================================
+    const sampleNotas = [
+      { code: 'SRV-101', device: 'Samsung Galaxy A50s', issue: 'Ganti LCD Fullset', note: 'Tolong cek sekalian tombol volume', status: 'Selesai Siap Ambil', step: 3, cost: 245000 },
+      { code: 'SRV-102', device: 'Oppo A15', issue: 'Ganti Baterai', note: 'Baterai cepat drop', status: 'Sedang Dikerjakan', step: 2, cost: 145000 },
+      { code: 'SRV-103', device: 'Redmi Note 10', issue: 'Konektor Cas', note: 'Harus digoyang baru ngisi', status: 'Pengecekan Teknisi', step: 1, cost: 95000 }
+    ];
+
+    function updateServiceEstimate() {
+      const raw = document.getElementById('srv-issue-select').value;
+      const [, priceStr, timeStr, warrantyStr] = raw.split('|');
+      document.getElementById('srv-time-badge').textContent = `Estimasi ${timeStr}`;
+      document.getElementById('srv-warranty-badge').textContent = warrantyStr;
+      document.getElementById('srv-price-text').textContent = formatRupiah(priceStr);
+    }
+
+    function submitServiceBooking() {
+      const device = document.getElementById('srv-device-input').value.trim();
+      const wa = document.getElementById('srv-wa-input').value.trim();
+      const mode = document.getElementById('srv-mode-select').value;
+      const extraNote = document.getElementById('srv-extra-note').value.trim();
+      const [issueName, priceStr] = document.getElementById('srv-issue-select').value.split('|');
+
+      if (!device) {
+        showToast('Isi merk dan tipe HP Anda terlebih dahulu!', 'error');
+        document.getElementById('srv-device-input').focus();
+        return;
+      }
+      if (wa.replace(/\D/g, '').length < 9) {
+        showToast('Isi nomor WhatsApp Anda yang aktif!', 'error');
+        document.getElementById('srv-wa-input').focus();
+        return;
+      }
+
+      const buyerName = currentUser?.name || 'Customer Servis';
+      addBuyerOrder({
+        id: 'SRV-' + Math.floor(200 + Math.random() * 799),
+        category: 'Servis HP',
+        title: `${device} — ${issueName}`,
+        detail: `${mode}${extraNote ? ' • Pesan: ' + extraNote : ''}`,
+        total: Number(priceStr),
+        payMethod: 'Bayar Setelah Jadi'
+      });
+
+      const waMsg =
+`Halo *Gunaminah Gadget*! Saya ingin booking *Servis HP*:
+
+*Nama:* ${buyerName}
+*No. WA:* ${wa}
+*Tipe HP:* ${device}
+*Kerusakan:* ${issueName}
+*Opsi:* ${mode}
+*Pesan Tambahan Teknisi:* ${extraNote || '-'}
+*Estimasi Biaya:* ${formatRupiah(priceStr)}
+
+_(Mohon info jadwal pengerjaannya ya kak, terima kasih!)_`;
+
+      window.open(`https://wa.me/${KONTER_WA}?text=${encodeURIComponent(waMsg)}`, '_blank', 'noopener,noreferrer');
+      showToast('Booking servis dicatat & membuka WhatsApp teknisi!');
+    }
+
+    function renderNotaChips() {
+      const container = document.getElementById('nota-chips-container');
+      container.innerHTML = `<span>Contoh nota aktif:</span>` + sampleNotas.map(n => `
+        <button type="button" onclick="quickTrackNota('${n.code}')"
+                class="px-3 py-1 rounded-full bg-sky-50 text-[#0369A1] font-mono font-extrabold border border-sky-200 hover:bg-sky-100">
+          ${n.code}
+        </button>
+      `).join('');
+    }
+
+    function quickTrackNota(code) {
+      document.getElementById('nota-input').value = code;
+      trackServiceNota();
+    }
+
+    function trackServiceNota() {
+      const q = document.getElementById('nota-input').value.trim().toUpperCase();
+      const box = document.getElementById('nota-result-box');
+      const found = sampleNotas.find(n => n.code === q);
+
+      if (!found) {
+        box.innerHTML = `<div class="p-4 rounded-2xl bg-rose-50 text-rose-700 text-xs font-bold">Kode nota "${q}" tidak ditemukan. Coba SRV-101, SRV-102, atau SRV-103.</div>`;
+        return;
+      }
+
+      const steps = ['Diterima', 'Pengecekan', 'Dikerjakan', 'Selesai'];
+      box.innerHTML = `
+        <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200/70 pb-2.5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-extrabold text-sm text-slate-950">${found.code}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${found.step === 3 ? 'bg-slate-950 text-white' : 'bg-[#0284C7] text-white'}">${found.status}</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-950 mt-1">${found.device} — ${found.issue}</div>
+              <div class="text-xs text-slate-600">Catatan: "${found.note}"</div>
+            </div>
+            <div class="text-lg font-mono font-extrabold text-[#0369A1]">${formatRupiah(found.cost)}</div>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            ${steps.map((st, idx) => `
+              <div class="text-center">
+                <div class="h-2 rounded-full ${idx <= found.step ? 'bg-[#0284C7]' : 'bg-slate-200'} mb-1"></div>
+                <span class="text-[11px] font-extrabold ${idx <= found.step ? 'text-slate-950' : 'text-slate-400'}">${st}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: JUAL BELI HP (BELI SECOND & JUAL HP DENGAN FOTO + TAKSIR HARGA)
+    // =========================================================================
+    function switchJbSub(sub) {
+      const btnBeli = document.getElementById('sub-jb-beli');
+      const btnJual = document.getElementById('sub-jb-jual');
+      const viewBeli = document.getElementById('jb-view-beli');
+      const viewJual = document.getElementById('jb-view-jual');
+
+      if (sub === 'beli') {
+        btnBeli.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-[#0369A1] shadow-xs transition';
+        btnJual.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-950 transition';
+        viewBeli.classList.remove('hidden');
+        viewJual.classList.add('hidden');
+      } else {
+        btnJual.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-[#0369A1] shadow-xs transition';
+        btnBeli.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-950 transition';
+        viewJual.classList.remove('hidden');
+        viewBeli.classList.add('hidden');
+        calculateUsedPhoneMarket();
+      }
+    }
+
+    const secondPhones = [
+      { id: 'hp1', name: 'iPhone 11 128GB iBox', cond: '96% Mulus • BH 88%', box: 'Fullset Dus + Kabel Ori', price: 4650000, badge: 'Best Seller' },
+      { id: 'hp2', name: 'Samsung Galaxy A54 5G (8/256GB)', cond: '97% Like New', box: 'Fullset Ori + Nota', price: 3650000, badge: 'Super AMOLED' },
+      { id: 'hp3', name: 'Oppo Reno 8 (8/256GB)', cond: '95% Mulus', box: 'Fullset Charger SuperVOOC', price: 2750000, badge: 'Kamera Jernih' },
+      { id: 'hp4', name: 'Redmi Note 12 (6/128GB)', cond: '95% Mulus', box: 'Fullset Lengkap', price: 1750000, badge: 'Hemat' },
+      { id: 'hp5', name: 'Oppo A57 (4/128GB)', cond: '94% Mulus', box: 'HP + Charger Ori', price: 1450000, badge: 'Awet Seharian' }
+    ];
+
+    function renderSecondPhones() {
+      document.getElementById('jb-view-beli').innerHTML = secondPhones.map(hp => `
+        <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="h-32 bg-gradient-to-br from-slate-100 via-sky-50 to-sky-100 p-4 flex items-center justify-center relative">
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white text-[#0369A1] text-[10px] font-extrabold border border-sky-200">${hp.badge}</span>
+              <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-slate-950 text-white text-[10px] font-extrabold">Garansi 7 Hari</span>
+              <div class="w-12 h-20 rounded-xl bg-slate-950 border-2 border-slate-700 p-1 shadow-md flex flex-col justify-between mt-3">
+                <div class="w-3 h-0.5 rounded-full bg-slate-600 mx-auto"></div>
+                <div class="flex-1 my-1 rounded-md bg-gradient-to-tr from-[#0369A1] to-[#38BDF8]"></div>
+                <div class="w-2.5 h-0.5 rounded-full bg-slate-600 mx-auto"></div>
+              </div>
+            </div>
+            <div class="p-4 space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-950">${hp.name}</h4>
+              <div class="text-xs text-[#0369A1] font-bold">${hp.cond}</div>
+              <div class="text-xs text-slate-500">${hp.box}</div>
+            </div>
+          </div>
+          <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-base font-mono font-extrabold text-slate-950">${formatRupiah(hp.price)}</span>
+            <button type="button" onclick="checkoutSecondPhone('${hp.id}')"
+                    class="px-4 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-extrabold transition active:scale-95">
+              Beli Unit
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function checkoutSecondPhone(id) {
+      const hp = secondPhones.find(p => p.id === id);
+      if (!hp) return;
+      openGoPaySheet({
+        category: 'Beli HP Second',
+        title: hp.name,
+        detail: `${hp.cond} • ${hp.box}`,
+        total: hp.price
+      });
+    }
+
+    function toggleNormalCondition(cb) {
+      if (cb.checked) {
+        document.querySelectorAll('.sell-defect-cb').forEach(el => el.checked = false);
+      }
+      calculateUsedPhoneMarket();
+    }
+
+    function handleDefectCheck() {
+      const hasDefect = Array.from(document.querySelectorAll('.sell-defect-cb')).some(el => el.checked);
+      document.getElementById('cond-normal').checked = !hasDefect;
+      calculateUsedPhoneMarket();
+    }
+
+    function calculateUsedPhoneMarket() {
+      const [, baseStr] = document.getElementById('sell-model-select').value.split('|');
+      const ramAdd = parseInt(document.getElementById('sell-ram-select').value, 10) || 0;
+      const boxAdd = parseInt(document.getElementById('sell-box-select').value, 10) || 0;
+
+      let deduct = 0;
+      document.querySelectorAll('.sell-defect-cb:checked').forEach(cb => {
+        deduct += parseInt(cb.dataset.deduct, 10) || 0;
+      });
+
+      const marketMid = Math.max(350000, Number(baseStr) + ramAdd + boxAdd - deduct);
+      const marketLow = Math.max(300000, marketMid - 150000);
+      const marketHigh = marketMid + 150000;
+      const storeOffer = Math.max(250000, Math.round((marketMid * 0.86) / 25000) * 25000);
+
+      document.getElementById('market-price-range').textContent = `${formatRupiah(marketLow)} - ${formatRupiah(marketHigh)}`;
+      document.getElementById('store-offer-price').textContent = formatRupiah(storeOffer);
+    }
+
+    function handleUploadPhonePhotos(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const slotsLeft = 3 - uploadedSellPhotos.length;
+      if (slotsLeft <= 0) {
+        showToast('Maksimal 3 foto kondisi HP!', 'error');
+        return;
+      }
+
+      files.slice(0, slotsLeft).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          uploadedSellPhotos.push(ev.target.result);
+          renderUploadedSellPhotos();
+        };
+        reader.readAsDataURL(file);
+      });
+      input.value = '';
+    }
+
+    function removeSellPhoto(index) {
+      uploadedSellPhotos.splice(index, 1);
+      renderUploadedSellPhotos();
+    }
+
+    function renderUploadedSellPhotos() {
+      const grid = document.getElementById('sell-photo-preview-grid');
+      if (!uploadedSellPhotos.length) {
+        grid.innerHTML = `<div class="col-span-3 text-center py-4 text-[11px] text-slate-400">Belum ada foto kondisi HP dipilih.</div>`;
+        return;
+      }
+      grid.innerHTML = uploadedSellPhotos.map((src, idx) => `
+        <div class="relative h-24 rounded-xl overflow-hidden border border-slate-300 bg-white">
+          <img src="${src}" alt="Foto HP ${idx + 1}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeSellPhoto(${idx})"
+                  class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-extrabold flex items-center justify-center">
+            ✕
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function submitSellPhoneOffer() {
+      const [modelName] = document.getElementById('sell-model-select').value.split('|');
+      const ramSelect = document.getElementById('sell-ram-select');
+      const ramText = ramSelect.options[ramSelect.selectedIndex].text;
+      const boxSelect = document.getElementById('sell-box-select');
+      const boxText = boxSelect.options[boxSelect.selectedIndex].text;
+      const notes = document.getElementById('sell-detail-notes').value.trim();
+      const sellerWa = document.getElementById('sell-seller-wa').value.trim();
+      const offerText = document.getElementById('store-offer-price').textContent;
+      const offerNum = parseInt(offerText.replace(/\D/g, ''), 10) || 0;
+
+      if (sellerWa.replace(/\D/g, '').length < 9) {
+        showToast('Masukkan nomor WhatsApp penjual terlebih dahulu!', 'error');
+        document.getElementById('sell-seller-wa').focus();
+        return;
+      }
+
+      const defects = Array.from(document.querySelectorAll('.sell-defect-cb:checked')).map(c => c.dataset.label);
+      const conditionStr = defects.length ? defects.join(', ') : 'Normal Mulus Tanpa Kendala';
+
+      addBuyerOrder({
+        id: 'JUAL-' + Math.floor(100 + Math.random() * 899),
+        category: 'Pengajuan Jual HP',
+        title: `${modelName} (${ramText})`,
+        detail: `${conditionStr} • ${uploadedSellPhotos.length} foto`,
+        total: offerNum,
+        payMethod: 'Taksiran Konter'
+      });
+
+      const waMsg =
+`Halo *Gunaminah Gadget*! Saya ingin mengajukan *Jual HP*:
+
+*Model HP:* ${modelName} (${ramText})
+*Kelengkapan:* ${boxText}
+*Kondisi:* ${conditionStr}
+*Detail Keterangan:* ${notes || '-'}
+*No. WA Penjual:* ${sellerWa}
+*Lampiran Foto:* ${uploadedSellPhotos.length} foto siap dikirim di chat ini
+*Taksiran Harga Terima:* ${offerText}
+
+_(Mohon info cek fisiknya ya kak, terima kasih!)_`;
+
+      window.open(`https://wa.me/${KONTER_WA}?text=${encodeURIComponent(waMsg)}`, '_blank', 'noopener,noreferrer');
+      showToast('Pengajuan jual HP tersimpan & membuka WhatsApp konter!');
+    }
+
+    // =========================================================================
+    // TAB 5: AKSESORIS HP (CASING, TG, CASAN & KABEL)
+    // =========================================================================
+    const accessoriesItems = [
+      { id: 'acc1', cat: 'Casing HP', name: 'Softcase Silicone Macaron (Semua Tipe HP)', price: 15000, stock: 24 },
+      { id: 'acc2', cat: 'Casing HP', name: 'Hardcase Armor Ring Stand Anti-Bentur', price: 25000, stock: 12 },
+      { id: 'acc3', cat: 'Casing HP', name: 'Clear Case Anti-Crack Kamera Protect', price: 20000, stock: 18 },
+      { id: 'acc4', cat: 'Tempered Glass (TG)', name: 'Tempered Glass Full Cover 9D Bening', price: 15000, stock: 30 },
+      { id: 'acc5', cat: 'Tempered Glass (TG)', name: 'Tempered Glass Anti-Spy Privacy Gelap', price: 25000, stock: 14 },
+      { id: 'acc6', cat: 'Casan & Kabel', name: 'Casan Set Fast Charging 33W (Type-C)', price: 65000, stock: 9 },
+      { id: 'acc7', cat: 'Casan & Kabel', name: 'Kabel Data Fast Charging 3A Type-C / Micro', price: 20000, stock: 22 },
+      { id: 'acc8', cat: 'Casan & Kabel', name: 'Kabel Charger iPhone Lightning Fast Charge', price: 35000, stock: 11 }
+    ];
+
+    function filterAccCat(cat) {
+      selectedAccCategory = cat;
+      document.querySelectorAll('.acc-cat-btn').forEach(btn => {
+        if (btn.textContent.trim() === cat) {
+          btn.className = 'acc-cat-btn px-4 py-3 rounded-2xl text-xs font-extrabold bg-[#0284C7] text-white whitespace-nowrap';
+        } else {
+          btn.className = 'acc-cat-btn px-4 py-3 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap';
+        }
+      });
+      renderAccessoriesGrid();
+    }
+
+    function renderAccessoriesGrid() {
+      const list = accessoriesItems.filter(a => selectedAccCategory === 'Semua' || a.cat === selectedAccCategory);
+      document.getElementById('acc-items-grid').innerHTML = list.map(item => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between gap-3 hover:shadow-xs transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-extrabold uppercase text-slate-400">${item.cat}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0369A1] text-[11px] font-extrabold border border-sky-200">Stok ${item.stock}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-950">${item.name}</h4>
+          </div>
+          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-base font-mono font-extrabold text-slate-950">${formatRupiah(item.price)}</span>
+            <button type="button" onclick="addAccessoryToCart('${item.id}')"
+                    class="px-4 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-extrabold transition active:scale-95">
+              + Keranjang
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addAccessoryToCart(itemId) {
+      const item = accessoriesItems.find(a => a.id === itemId);
+      if (!item) return;
+      const phoneModel = document.getElementById('acc-phone-model').value.trim();
+      const labelName = phoneModel ? `${item.name} — Tipe: ${phoneModel}` : item.name;
+
+      const existing = accCart.find(c => c.label === labelName);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        accCart.push({ id: item.id, label: labelName, price: item.price, qty: 1 });
+      }
+      saveStorage(STORAGE_KEYS.CART, accCart);
+      updateCartUI();
+      showToast('Ditambahkan ke keranjang aksesoris!');
+    }
+
+    function updateCartUI() {
+      const totalQty = accCart.reduce((sum, item) => sum + item.qty, 0);
+      const totalAmt = accCart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+      document.getElementById('acc-cart-count').textContent = totalQty;
+      document.getElementById('fcart-count').textContent = totalQty;
+      document.getElementById('fcart-total').textContent = formatRupiah(totalAmt);
+
+      const bar = document.getElementById('floating-cart-bar');
+      if (totalQty > 0) {
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function openCartCheckout() {
+      if (!accCart.length) {
+        showToast('Keranjang aksesoris masih kosong!', 'error');
+        return;
+      }
+      const totalAmt = accCart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const detailStr = accCart.map(c => `${c.label} (${c.qty}x)`).join(', ');
+      openGoPaySheet({
+        category: 'Aksesoris HP',
+        title: `${accCart.length} Item Aksesoris HP`,
+        detail: detailStr,
+        total: totalAmt,
+        clearCart: true
+      });
+    }
+
+    // =========================================================================
+    // AUTH PEMBELI (OTP WHATSAPP, VERIFIKASI MUKA & SIDIK JARI)
+    // =========================================================================
+    function renderHeaderAuthUI() {
+      const label = document.getElementById('header-auth-label');
+      const greet = document.getElementById('hero-greeting');
+      if (currentUser) {
+        label.textContent = currentUser.name;
+        greet.textContent = `Halo, ${currentUser.name}!`;
+      } else {
+        label.textContent = 'Masuk / Daftar';
+        greet.textContent = 'Selamat Datang di Gunaminah Gadget!';
+      }
+    }
+
+    function openAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAuthMethod(method) {
+      ['otp', 'face', 'finger'].forEach(m => {
+        const btn = document.getElementById(`amethod-${m}`);
+        const view = document.getElementById(`aview-${m}`);
+        if (m === method) {
+          btn.className = 'py-2 rounded-xl text-xs font-extrabold bg-white text-[#0369A1] shadow-2xs';
+          view.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2 rounded-xl text-xs font-bold text-slate-600';
+          view.classList.add('hidden');
+        }
+      });
+    }
+
+    function sendSimulatedOtp() {
+      const phone = document.getElementById('auth-wa-phone').value.trim();
+      if (phone.replace(/\D/g, '').length < 9) {
+        showToast('Masukkan nomor WhatsApp yang valid!', 'error');
+        return;
+      }
+      currentGeneratedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('otp-generated-code').textContent = currentGeneratedOtp;
+      document.getElementById('otp-sim-banner').classList.remove('hidden');
+      showToast('Kode OTP simulasi telah diterbitkan!');
+    }
+
+    function pasteSimulatedOtp() {
+      document.getElementById('auth-otp-input').value = currentGeneratedOtp;
+    }
+
+    function completeOtpLogin() {
+      const name = document.getElementById('auth-user-name').value.trim() || 'Pembeli Setia';
+      const phone = document.getElementById('auth-wa-phone').value.trim();
+      const otpInput = document.getElementById('auth-otp-input').value.trim();
+
+      if (!currentGeneratedOtp || otpInput !== currentGeneratedOtp) {
+        showToast('Kode OTP tidak cocok! Klik "Tempel Kode OTP".', 'error');
+        return;
+      }
+      finishBuyerLogin({ name, phone, method: 'OTP WhatsApp' });
+    }
+
+    function startFaceScanLogin() {
+      const name = document.getElementById('auth-user-name').value.trim() || 'Kak Rina (Face ID)';
+      const phone = document.getElementById('auth-wa-phone').value.trim() || '081288994455';
+      const bar = document.getElementById('face-scan-bar');
+      const status = document.getElementById('face-status-text');
+
+      bar.classList.remove('hidden');
+      status.textContent = 'Memindai titik wajah Anda...';
+      setTimeout(() => {
+        bar.classList.add('hidden');
+        status.textContent = 'Wajah terverifikasi!';
+        finishBuyerLogin({ name, phone, method: 'Verifikasi Muka' });
+      }, 1500);
+    }
+
+    function startFingerprintLogin() {
+      const name = document.getElementById('auth-user-name').value.trim() || 'Bang Rudi (Sidik Jari)';
+      const phone = document.getElementById('auth-wa-phone').value.trim() || '081288994455';
+      const status = document.getElementById('finger-status-text');
+
+      status.textContent = 'Membaca sidik jari...';
+      setTimeout(() => {
+        status.textContent = 'Sidik jari cocok!';
+        finishBuyerLogin({ name, phone, method: 'Sidik Jari' });
+      }, 1000);
+    }
+
+    function finishBuyerLogin(user) {
+      currentUser = user;
+      saveStorage(STORAGE_KEYS.USER, currentUser);
+      renderHeaderAuthUI();
+      closeAuthModal();
+      showToast(`Berhasil masuk via ${user.method}!`);
+    }
+
+    // =========================================================================
+    // GOPAY-STYLE PAYMENT SHEET & HISTORY MODAL
+    // =========================================================================
+    function openGoPaySheet(orderData) {
+      pendingCheckoutOrder = orderData;
+      const box = document.getElementById('sheet-summary-box');
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase text-[#0369A1]">${orderData.category}</span>
+          <span class="text-lg font-mono font-extrabold text-slate-950">${formatRupiah(orderData.total)}</span>
+        </div>
+        <div class="text-sm font-extrabold text-slate-950">${orderData.title}</div>
+        <div class="text-xs text-slate-600">${orderData.detail}</div>
+      `;
+
+      selectPayOpt('QRIS');
+      const sheet = document.getElementById('gopay-sheet');
+      sheet.classList.remove('hidden');
+      sheet.classList.add('flex');
+    }
+
+    function closeGoPaySheet() {
+      const sheet = document.getElementById('gopay-sheet');
+      sheet.classList.add('hidden');
+      sheet.classList.remove('flex');
+    }
+
+    function selectPayOpt(method) {
+      selectedPayMethod = method;
+      ['QRIS', 'GoPay', 'DANA', 'BANK', 'TUNAI'].forEach(opt => {
+        const card = document.getElementById(`pcard-${opt}`);
+        const detail = document.getElementById(`pdetail-${opt}`);
+        const radio = card?.querySelector('input[type="radio"]');
+        if (radio) radio.checked = (opt === method);
+
+        if (opt === method) {
+          card?.classList.add('border-[#0284C7]');
+          card?.classList.remove('border-slate-200');
+          if (detail) detail.classList.remove('hidden');
+        } else {
+          card?.classList.remove('border-[#0284C7]');
+          card?.classList.add('border-slate-200');
+          if (detail) detail.classList.add('hidden');
+        }
+      });
+    }
+
+    function finalizeBuyerPayment(openWaDirect) {
+      if (!pendingCheckoutOrder) return;
+      const order = {
+        ...pendingCheckoutOrder,
+        id: pendingCheckoutOrder.orderId || ('TRX-' + Math.floor(1000 + Math.random() * 9000)),
+        payMethod: selectedPayMethod,
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      if (order.isWifiVoucher) {
+        // Cash requires counter approval via WA link; instant digital payment unlocks immediately
+        order.status = selectedPayMethod === 'TUNAI' ? 'pending' : 'approved';
+        activeLatestVoucherId = order.id;
+      }
+
+      if (order.clearCart) {
+        accCart = [];
+        saveStorage(STORAGE_KEYS.CART, accCart);
+        updateCartUI();
+      }
+
+      addBuyerOrder(order);
+      closeGoPaySheet();
+
+      if (order.isWifiVoucher) {
+        renderLatestVoucherCard();
+        if (order.status === 'pending' || openWaDirect) {
+          sendCashWifiToWaWithApprovalLink(order.id);
+        } else {
+          showToast(`Voucher Wi-Fi ${order.voucherCode} aktif & siap digunakan!`);
+        }
+        return;
+      }
+
+      if (openWaDirect) {
+        const waText =
+`Halo *Gunaminah Gadget*! Saya konfirmasi pesanan:
+
+*ID:* ${order.id}
+*Kategori:* ${order.category}
+*Produk:* ${order.title}
+*Detail:* ${order.detail}
+*Total:* ${formatRupiah(order.total)}
+*Metode Bayar:* ${order.payMethod}
+
+_(Mohon diproses ya kak, terima kasih!)_`;
+        window.open(`https://wa.me/${KONTER_WA}?text=${encodeURIComponent(waText)}`, '_blank', 'noopener,noreferrer');
+      }
+      showToast('Pesanan berhasil dicatat di Voucher & Riwayat!');
+    }
+
+    function addBuyerOrder(orderObj) {
+      buyerOrders.unshift(orderObj);
+      saveStorage(STORAGE_KEYS.ORDERS, buyerOrders);
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      const badge = document.getElementById('header-history-badge');
+      if (badge) {
+        badge.textContent = buyerOrders.length;
+      }
+    }
+
+    function openHistoryModal() {
+      const container = document.getElementById('history-list-container');
+      if (!buyerOrders.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada riwayat pesanan.</p>`;
+      } else {
+        container.innerHTML = buyerOrders.map(o => {
+          const isWifi = o.category === 'Voucher Wi-Fi';
+          let statusBadge = '';
+          let extraControls = '';
+
+          if (isWifi) {
+            if (o.status === 'approved') {
+              statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0369A1] text-[10px] font-extrabold">Aktif: ${o.voucherCode}</span>`;
+              extraControls = `
+                <button type="button" onclick="closeHistoryModal(); openWifiPortalModal('${o.voucherCode}')"
+                        class="px-3 py-1.5 rounded-full bg-[#0284C7] text-white text-[11px] font-extrabold">
+                  Login Portal Wi-Fi
+                </button>`;
+            } else if (o.status === 'rejected') {
+              statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-extrabold">Ditolak Konter</span>`;
+            } else {
+              statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-slate-900 text-sky-300 text-[10px] font-extrabold">Terkunci (GMG-••••)</span>`;
+              extraControls = `
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <button type="button" onclick="sendCashWifiToWaWithApprovalLink('${o.id}')"
+                          class="px-3 py-1.5 rounded-full bg-[#0284C7] text-white text-[11px] font-extrabold">
+                    Konfirmasi WA Konter
+                  </button>
+                </div>`;
+            }
+          }
+
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0369A1] text-[10px] font-extrabold">${o.category}</span>
+                <span class="text-[11px] font-mono text-slate-400">${o.id} • ${o.time || ''}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-extrabold text-slate-950">${o.title}</div>
+                ${statusBadge}
+              </div>
+              <div class="text-xs text-slate-600">${o.detail || `${o.buyerName || ''} (${o.payMethod})`}</div>
+              <div class="pt-1 flex items-center justify-between">
+                <span class="text-sm font-mono font-extrabold text-[#0369A1]">${formatRupiah(o.total)}</span>
+                ${extraControls}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const modal = document.getElementById('history-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHistoryModal() {
+      const modal = document.getElementById('history-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // INITIALIZE APPLICATION ON DOM LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHeaderAuthUI();
+      renderTopupCatalogs();
+      renderWifiPackages();
+      renderLatestVoucherCard();
+      updateServiceEstimate();
+      renderNotaChips();
+      quickTrackNota('SRV-101');
+      renderSecondPhones();
+      calculateUsedPhoneMarket();
+      renderUploadedSellPhotos();
+      renderAccessoriesGrid();
+      updateCartUI();
+      updateHistoryBadge();
+      checkUrlApprovalParam();
+    });
+  </script>
+</body>
+</html>
